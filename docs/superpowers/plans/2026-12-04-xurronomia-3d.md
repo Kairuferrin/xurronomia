@@ -324,7 +324,7 @@ expect(screen.getByRole('button', { name: 'Números' })).toBeInTheDocument();
 ```tsx
 render(<PanelQueSiPasaria />);
 expect(screen.getByTestId('equilibrio')).toHaveTextContent('39');
-expect(screen.getByTestId('beneficio')).toHaveTextContent('4.739 €');
+expect(screen.getByTestId('beneficio')).toHaveTextContent('4.735 €');
 fireEvent.change(screen.getByLabelText('Raciones al día'), { target: { value: '30' } });
 expect(screen.getByTestId('beneficio')).toHaveTextContent('−371 €');
 fireEvent.change(screen.getByLabelText('Raciones al día'), { target: { value: '0' } });
