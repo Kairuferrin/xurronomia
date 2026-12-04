@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { MapaIntro } from './mapa/MapaIntro';
 import * as webgl from './escena/webgl';
 import { useXurro, xurro, type SeccionId } from './estado/store';
@@ -22,7 +22,8 @@ const CONTENIDO: Partial<Record<SeccionId, () => JSX.Element>> = {
   marketing: Marketing, riesgos: Riesgos, equipo: Equipo, fuentes: Fuentes,
 };
 
-const Escena = lazy(() => import('./escena/Escena'));
+const cargarEscena = () => import('./escena/Escena');
+const Escena = lazy(cargarEscena);
 
 const TITULOS: [SeccionId, string][] = [
   ['carta', 'Carta'], ['numeros', 'Números'], ['ubicacion', 'Ubicación'], ['competencia', 'Competencia'],
@@ -36,22 +37,32 @@ export default function App() {
   const [saliendo, setSaliendo] = useState(false);
   const [con3D] = useState(() => webgl.soportaWebGL());
 
+  // El reloj de la simulación espera mientras se ve el mapa.
+  const introRef = useRef(introVista);
+  introRef.current = introVista;
   useEffect(() => {
     let id = 0;
     let previo = performance.now();
     const bucle = (ahora: number) => {
       const dt = (ahora - previo) / 1000;
       previo = ahora;
-      if (Number.isFinite(dt)) xurro().tick(dt);
+      if (Number.isFinite(dt) && introRef.current) xurro().tick(dt);
       id = requestAnimationFrame(bucle);
     };
     id = requestAnimationFrame(bucle);
     return () => cancelAnimationFrame(id);
   }, []);
 
-  // El mapa se desvanece sobre la escena que ya está montada.
+  // Precarga el 3D mientras se ve el mapa.
+  useEffect(() => { if (!introVista && con3D) void cargarEscena(); }, [introVista, con3D]);
+
+  // El mapa se desvanece solo cuando la intro termina durante la sesión (false -> true).
+  const previaIntro = useRef(introVista);
   useEffect(() => {
+    const antes = previaIntro.current;
+    previaIntro.current = introVista;
     if (!introVista) { setSaliendo(false); return; }
+    if (antes) return;
     setSaliendo(true);
     const t = setTimeout(() => setSaliendo(false), 1000);
     return () => clearTimeout(t);

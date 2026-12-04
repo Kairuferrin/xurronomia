@@ -50,4 +50,17 @@ describe('mapa de entrada', () => {
     expect(xurro().introVista).toBe(false);
     expect(screen.getByRole('button', { name: /Saltar intro/ })).toBeInTheDocument();
   });
+
+  it('con la intro ya vista no se monta el mapa', () => {
+    xurro().terminarIntro();
+    render(<App />);
+    expect(screen.queryByRole('button', { name: /Saltar intro/ })).not.toBeInTheDocument();
+  });
+
+  it('el reloj no avanza mientras se ve el mapa', async () => {
+    const m0 = xurro().minuto;
+    render(<App />);
+    await new Promise((r) => setTimeout(r, 120));
+    expect(xurro().minuto).toBe(m0);
+  });
 });
