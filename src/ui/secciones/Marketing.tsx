@@ -19,7 +19,7 @@ export function Marketing() {
       </ul>
       <p>
         Con {fmtNum(DATOS.negocio.sellosDividendo.valor)} sellos, la tarjeta da el «dividendo» <Etiqueta fuente={DATOS.negocio.sellosDividendo.fuente} />.
-        El −20 % de la última media hora solo se aplica en la simulación <Etiqueta fuente={DATOS.descuentoFinal.fuente} nota={DATOS.descuentoFinal.nota} />.
+        El −{fmtPct(DATOS.descuentoFinal.pct).replace(',0 %', ' %')} de la última media hora solo se aplica en la simulación <Etiqueta fuente={DATOS.descuentoFinal.fuente} nota={DATOS.descuentoFinal.nota} />.
       </p>
       <h3>Fuera de redes</h3>
       <ul>

@@ -19,7 +19,7 @@ export function Competencia() {
   return (
     <div className="competencia">
       <p className="clave"><strong>No aparece ninguna churrería en ~800 m</strong> (pendiente de confirmar en Google Maps).</p>
-      <table>
+      <div className="tabla-scroll"><table>
         <thead><tr><th>Competidor</th><th>Tipo</th><th>Distancia</th><th>Qué vende</th><th>Precio</th><th>Diferenciación</th></tr></thead>
         <tbody>
           {filas.map(({ c, d }) => (
@@ -33,7 +33,7 @@ export function Competencia() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
       <h3>Índice Xurronomía</h3>
       {conIndice.length === 0 ? (
         <p>Índice: <span>pendiente</span> <Etiqueta fuente="por-verificar" nota="falta el trabajo de campo de precios" />. Cuando haya precios observados con fecha, dirá «con lo que cuesta un café en X, te llevas N churros».</p>

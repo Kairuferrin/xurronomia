@@ -16,7 +16,7 @@ export function Equipo() {
       <p>{E.calendario} <Etiqueta fuente={E.fuente} /></p>
       <h3>¿Cuánto gana cada socio por hora?</h3>
       <p>Con {fmtNum(raciones)} raciones/día, cada socio se lleva {fmtEur(plan.socioMes)} al mes <Etiqueta fuente="derivado" />.</p>
-      <table>
+      <div className="tabla-scroll"><table>
         <thead><tr><th>Personas por turno</th><th>Horas por socio al mes</th><th>€/hora por socio</th></tr></thead>
         <tbody>
           {[1, 2, 3, 4].map((p) => (
@@ -27,10 +27,9 @@ export function Equipo() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
       <p>
-        Reflexión: poner más gente en el turno no vende más por sí solo; las ventas dependen de cuántos estudiantes pasan, y el beneficio se reparte entre las mismas horas
-        más largas. Solo compensa una persona más si la cola es el cuello de botella, es decir, si hoy se pierden ventas por esperar. Dentro del remolque caben como máximo{' '}
+        Con más personas por turno, cada socio trabaja más horas al mes pero el beneficio es el mismo, así que gana menos por hora. Añadir una persona solo compensa cuando la cola es el cuello de botella: en hora punta o en días de mucha afluencia, cuando sin ella se pierden ventas. Dentro del remolque caben como máximo{' '}
         {fmtNum(DATOS.capacidad.maxDentro.valor)} personas <Etiqueta fuente={DATOS.capacidad.maxDentro.fuente} nota={DATOS.capacidad.maxDentro.nota} />.
       </p>
     </div>

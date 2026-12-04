@@ -80,3 +80,5 @@ button { font: inherit; cursor: pointer; }
 @media (max-width: 767px) {
   .ficha-obj { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 55vh; border-radius: 14px 14px 0 0; z-index: 25; }
 }
+
+.tabla-scroll { overflow-x: auto; max-width: 100%; }

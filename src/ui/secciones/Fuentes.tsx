@@ -20,6 +20,14 @@ const PENDIENTES = [
   'Horario real de cierre de la facultad y horas de cambio de clase.',
 ];
 
+const OCULTOS = ['dato', 'valor', 'partidas', 'productos', 'competidores'];
+const ETIQUETAS: Record<string, string> = {
+  negocio: 'Negocio', inversion: 'Inversión', gastosFijos: 'Gastos fijos', carta: 'Carta', capacidad: 'Capacidad',
+  facultad: 'Facultad', lluvia: 'Lluvia', lanzamiento: 'Lanzamiento', curvaHoraria: 'Curva horaria', oleadas: 'Oleadas',
+  escenarios: 'Escenarios', marketing: 'Marketing', riesgos: 'Riesgos', racionesDia: 'raciones/día', precio: 'precio',
+  kitExamenes: 'Kit de exámenes', ticketMedio: 'ticket medio', foodCost: 'food cost', estudiantes: 'estudiantes',
+};
+
 interface Item { ruta: string; valor: string; fuente: Fuente; nota?: string }
 
 const esFuente = (v: unknown): v is Fuente => typeof v === 'string' && LEYENDA.some(([f]) => f === v);
@@ -36,7 +44,7 @@ export function recogerSupuestos(nodo: unknown, ruta: string[] = [], salida: Ite
     if (esFuente(o.fuente) && (o.fuente === 'supuesto' || o.fuente === 'por-verificar')) {
       const v = o.valor;
       if (v !== 'pendiente') {
-        salida.push({ ruta: ruta.join(' › '), valor: v === undefined ? '' : String(v), fuente: o.fuente, nota: o.nota as string | undefined });
+        salida.push({ ruta: ruta.filter((r) => !OCULTOS.includes(r)).map((r) => ETIQUETAS[r] ?? r).join(': '), valor: v === undefined ? '' : String(v), fuente: o.fuente, nota: o.nota as string | undefined });
       }
     }
     for (const [k, v] of Object.entries(o)) {
@@ -60,7 +68,7 @@ export function Fuentes() {
       <ol>{PENDIENTES.map((p) => <li key={p}>{p}</li>)}</ol>
       <p>La web usa los valores «supuesto» hasta que lleguen; entonces se actualizan en el archivo de datos.</p>
       <h3>Supuestos y datos por verificar ({items.length})</h3>
-      <table>
+      <div className="tabla-scroll"><table>
         <tbody>
           {items.map((it, i) => (
             <tr key={i}>
@@ -71,7 +79,7 @@ export function Fuentes() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
       <h3>Fuentes citadas</h3>
       <p>El Español, Qamarero, Demócrata, Wikipedia, TFG de la Universidad de Zaragoza (2017) y anuncio de Wallapop, citados en las notas de cada dato.</p>
       <h3>Créditos</h3>

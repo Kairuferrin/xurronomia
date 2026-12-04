@@ -10,7 +10,7 @@ export function Carta() {
   return (
     <div className="carta">
       <p>Precios de lista, IVA incluido. Con el carnet UB pagas un {fmtPct(DATOS.negocio.descuentoUB.valor)} menos <Etiqueta fuente={DATOS.negocio.descuentoUB.fuente} nota={DATOS.negocio.descuentoUB.nota} />.</p>
-      <table>
+      <div className="tabla-scroll"><table>
         <thead><tr><th>Producto</th><th>Churros</th><th>Precio</th><th>Margen por venta</th></tr></thead>
         <tbody>
           {C.productos.map((p) => (
@@ -22,7 +22,7 @@ export function Carta() {
             </tr>
           ))}
         </tbody>
-      </table>
+      </table></div>
       <p>{C.notaSinGluten}</p>
       <p>
         El margen se calcula sobre el precio de lista; el descuento UB ya está dentro del ticket medio de {fmtEur(DATOS.negocio.ticketMedio.valor, 2)}{' '}
