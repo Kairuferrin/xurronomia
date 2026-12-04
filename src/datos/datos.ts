@@ -1,5 +1,4 @@
-import type { Competidor, Dato, EscenarioDef, Fuente } from './tipos';
-import type { EscenarioId } from './tipos';
+import type { Competidor, Dato, EscenarioDef, EscenarioId, Fuente } from './tipos';
 
 const d = (valor: number, fuente: Fuente, nota?: string): Dato => (nota ? { valor, fuente, nota } : { valor, fuente });
 
