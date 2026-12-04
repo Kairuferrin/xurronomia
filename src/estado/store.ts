@@ -33,6 +33,8 @@ interface Estado {
   introVista: boolean;
   planRaciones: number | null;
   planTicket: number | null;
+  planFoodCost: number | null;
+  planCanon: number | null;
 
   setEscenario(id: EscenarioId): void;
   setEquipo(e: Equipo): void;
@@ -44,7 +46,7 @@ interface Estado {
   seleccionar(id: ObjetoId | null): void;
   abrirSeccion(id: SeccionId | null): void;
   terminarIntro(): void;
-  setPlan(p: { raciones?: number; ticket?: number }): void;
+  setPlan(p: { raciones?: number; ticket?: number; foodCost?: number; canon?: number }): void;
 }
 
 // La simulación vive fuera del estado serializable.
@@ -85,8 +87,10 @@ export const useXurro = create<Estado>()((set, get) => {
     introVista: false,
     planRaciones: null,
     planTicket: null,
+    planFoodCost: null,
+    planCanon: null,
 
-    setEscenario: (escenarioId) => reiniciar({ escenarioId, planRaciones: null }),
+    setEscenario: (escenarioId) => reiniciar({ escenarioId, planRaciones: null, planFoodCost: null, planCanon: null }),
     setEquipo: (equipo) => reiniciar({ equipo }),
     setAprendizaje: (aprendizaje) => reiniciar({ aprendizaje }),
     setVelocidad: (v) => {
@@ -125,10 +129,12 @@ export const useXurro = create<Estado>()((set, get) => {
     seleccionar: (seleccion) => set({ seleccion }),
     abrirSeccion: (seccion) => set({ seccion }),
     terminarIntro: () => set({ introVista: true }),
-    setPlan: ({ raciones, ticket }) =>
+    setPlan: ({ raciones, ticket, foodCost, canon }) =>
       set((s) => ({
         planRaciones: raciones ?? s.planRaciones,
         planTicket: ticket ?? s.planTicket,
+        planFoodCost: foodCost ?? s.planFoodCost,
+        planCanon: canon ?? s.planCanon,
       })),
   };
 });

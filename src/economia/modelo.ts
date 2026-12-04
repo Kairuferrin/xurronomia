@@ -56,3 +56,18 @@ export function eurHoraSocio(socioMes: number, personasPorTurno: number): number
   const horas = (N.horasAperturaDia.valor * N.diasMes.valor * personasPorTurno) / N.socios.valor;
   return socioMes / horas;
 }
+
+/** Coste mensual de la campaña −20 % de la última media hora (margen perdido en esas ventas). */
+export function costeDescuentoFinalMes(racionesDia: number = DATOS.escenarios[0].racionesDia.valor, ticket: number = N.ticketMedio.valor): number {
+  const { horas, valores } = DATOS.curvaHoraria;
+  const total = valores.reduce((a, v) => a + v, 0);
+  let enVentanas = 0;
+  for (const [ini, fin] of DATOS.descuentoFinal.ventanas) {
+    const h = Math.floor(ini / 60);
+    const i = horas.indexOf(h);
+    if (i < 0) continue;
+    enVentanas += (valores[i] / total) * racionesDia * ((fin - ini) / 60);
+  }
+  const perdida = margenPorVenta(ticket) - margenPorVenta(ticket * (1 - DATOS.descuentoFinal.pct), ticket);
+  return enVentanas * N.diasMes.valor * perdida;
+}

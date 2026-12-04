@@ -1,9 +1,9 @@
-import { useState, type ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { DATOS } from '../datos/datos';
 import type { Fuente } from '../datos/tipos';
-import { eurHoraSocio, gastosFijosMes, margenPorVenta, planMensual, puntoEquilibrio } from '../economia/modelo';
+import { costeDescuentoFinalMes, eurHoraSocio, gastosFijosMes, margenPorVenta, planMensual, puntoEquilibrio } from '../economia/modelo';
 import { useXurro, xurro } from '../estado/store';
-import { fmtEur, fmtNum } from '../formato';
+import { fmtEur, fmtNum, fmtPct } from '../formato';
 import { capacidadHora, equipoPorDefecto } from '../sim/capacidad';
 import { Etiqueta } from './Etiqueta';
 
@@ -39,8 +39,10 @@ export function PanelQueSiPasaria() {
   const equipo = useXurro((s) => s.equipo);
   const planRaciones = useXurro((s) => s.planRaciones);
   const planTicket = useXurro((s) => s.planTicket);
-  const [foodCost, setFoodCost] = useState(Math.round(N.foodCost.valor * 100));
-  const [canon, setCanon] = useState(DATOS.gastosFijos.partidas.find((p) => p.nombre === 'Canon UB')!.dato.valor);
+  const planFood = useXurro((s) => s.planFoodCost);
+  const planCanon = useXurro((s) => s.planCanon);
+  const foodCost = Math.round((planFood ?? N.foodCost.valor) * 100);
+  const canon = planCanon ?? DATOS.gastosFijos.partidas.find((p) => p.nombre === 'Canon UB')!.dato.valor;
 
   const esc = DATOS.escenarios.find((e) => e.id === escenarioId)!;
   const raciones = planRaciones ?? esc.racionesDia.valor;
@@ -78,31 +80,32 @@ export function PanelQueSiPasaria() {
       />
       <Deslizador
         id="qs-food" etiqueta="Food cost" valor={foodCost} min={15} max={30} paso={1}
-        texto={`${foodCost} %`} fuente={N.foodCost.fuente} nota={N.foodCost.nota} onChange={setFoodCost}
+        texto={fmtPct(foodCost / 100)} fuente={N.foodCost.fuente} nota={N.foodCost.nota}
+        onChange={(v) => xurro().setPlan({ foodCost: v / 100 })}
       />
       <Deslizador
         id="qs-canon" etiqueta="Canon UB" valor={canon} min={0} max={800} paso={10}
-        texto={`${fmtEur(canon)}/mes`} fuente="supuesto" onChange={setCanon}
+        texto={`${fmtEur(canon)}/mes`} fuente="supuesto" onChange={(v) => xurro().setPlan({ canon: v })}
       />
       <dl className="resultados">
         <Resultado id="margen" titulo="Margen por venta">{fmtEur(margen, 2)}</Resultado>
         <Resultado id="equilibrio" titulo="Punto de equilibrio">{fmtNum(equilibrio)} raciones/día</Resultado>
         <Resultado id="beneficio" titulo="Beneficio mensual si todo el mes fuera así">{fmtEur(plan.beneficio)}</Resultado>
-        <Resultado id="inversor" titulo="Parte del inversor (20 %)">{fmtEur(plan.inversorMes)}/mes</Resultado>
+        <Resultado id="inversor" titulo={`Parte del inversor (${fmtPct(N.partInversor.valor)})`}>{fmtEur(plan.inversorMes)}/mes</Resultado>
         <Resultado id="socio" titulo="Parte de cada socio">{fmtEur(plan.socioMes)}/mes</Resultado>
-        <Resultado id="recuperacion" titulo="El inversor recupera sus 19.000 €">
+        <Resultado id="recuperacion" titulo={`El inversor recupera sus ${fmtEur(N.inversionInversor.valor)}`}>
           {recup === null
             ? 'No recupera la inversión'
             : `≈ ${fmtNum(recup)} meses lectivos (≈ ${fmtNum(recup / 10, 1)} cursos)`}
         </Resultado>
-        <Resultado id="generar" titulo="El negocio genera 19.000 €">
+        <Resultado id="generar" titulo={`El negocio genera ${fmtEur(N.inversionInversor.valor)}`}>
           {plan.mesesGenerarInversion === null ? 'No llega a generarlos' : `≈ ${fmtNum(plan.mesesGenerarInversion, 1)} meses lectivos`}
         </Resultado>
         <Resultado id="eurHora" titulo="€/hora por socio">{fmtEur(eurHora, 2)}/h</Resultado>
       </dl>
       <p className="nota">
         El −20 % de la última media hora no está incluido en el plan: es una campaña para vender lo que sobra y cuesta
-        unos 200 €/mes (ver simulación).
+        unos {fmtEur(costeDescuentoFinalMes(raciones, ticket))}/mes <Etiqueta fuente="derivado" /> (ver simulación).
       </p>
     </div>
   );

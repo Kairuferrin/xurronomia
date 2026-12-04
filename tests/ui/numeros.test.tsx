@@ -8,7 +8,7 @@ import { Numeros } from '../../src/ui/secciones/Numeros';
 beforeEach(() => {
   xurro().setEscenario('normal');
   xurro().setEquipo(equipoPorDefecto(2));
-  useXurro.setState({ planRaciones: null, planTicket: null });
+  useXurro.setState({ planRaciones: null, planTicket: null, planFoodCost: null, planCanon: null });
 });
 afterEach(cleanup);
 
@@ -46,6 +46,14 @@ describe('PanelQueSiPasaria', () => {
 });
 
 describe('Numeros', () => {
+  it('refleja los overrides del panel', () => {
+    render(<Numeros />);
+    expect(screen.getByText('1.647 €')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Canon UB'), { target: { value: '0' } });
+    expect(screen.getByText('1.247 €')).toBeInTheDocument();
+    expect(screen.getByText(/1\.247 € ÷ \(20 días × 2,13 €\) = 30 raciones/)).toBeInTheDocument();
+  });
+
   it('muestra inversión, aviso y penetración', () => {
     render(<Numeros />);
     expect(screen.getByText(/19\.036 €/)).toBeInTheDocument();

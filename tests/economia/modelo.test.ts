@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
-  margenPorVenta, gastosFijosMes, puntoEquilibrio, planMensual, eurHoraSocio,
+  costeDescuentoFinalMes, margenPorVenta, gastosFijosMes, puntoEquilibrio, planMensual, eurHoraSocio,
 } from '../../src/economia/modelo';
 
 // Nota: la fórmula de la spec da 2,1273 € (el brief decía 2,129); las
@@ -33,5 +33,11 @@ describe('modelo económico', () => {
   it('€/hora por socio', () => {
     expect(eurHoraSocio(758.3, 2)).toBeCloseTo(15.8, 1);
     expect(eurHoraSocio(758.3, 3)).toBeCloseTo(10.53, 1);
+  });
+});
+
+describe('campaña −20 %', () => {
+  it('coste mensual ≈ 204 € con 150 raciones/día', () => {
+    expect(costeDescuentoFinalMes(150)).toBeCloseTo(204, 0);
   });
 });
