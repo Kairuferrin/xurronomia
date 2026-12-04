@@ -1,4 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
+import { MapaIntro } from './mapa/MapaIntro';
 import * as webgl from './escena/webgl';
 import { useXurro, xurro, type SeccionId } from './estado/store';
 import { Ficha } from './ui/Ficha';
@@ -31,6 +32,8 @@ const TITULOS: [SeccionId, string][] = [
 export default function App() {
   const finDia = useXurro((s) => s.finDia);
   const [cajon, setCajon] = useState<'escenario' | 'directo' | null>(null);
+  const introVista = useXurro((s) => s.introVista);
+  const [saliendo, setSaliendo] = useState(false);
   const [con3D] = useState(() => webgl.soportaWebGL());
 
   useEffect(() => {
@@ -46,20 +49,29 @@ export default function App() {
     return () => cancelAnimationFrame(id);
   }, []);
 
+  // El mapa se desvanece sobre la escena que ya está montada.
+  useEffect(() => {
+    if (!introVista) { setSaliendo(false); return; }
+    setSaliendo(true);
+    const t = setTimeout(() => setSaliendo(false), 1000);
+    return () => clearTimeout(t);
+  }, [introVista]);
+
   const alternar = (c: 'escenario' | 'directo') => setCajon((a) => (a === c ? null : c));
 
   return (
     <div className="app">
       <BarraSuperior />
       <main className="lienzo">
-        {con3D ? (
+        {con3D && introVista ? (
           <Suspense fallback={null}><Escena /></Suspense>
-        ) : (
+        ) : !con3D ? (
           <div className="sin-webgl">
             <p>Tu navegador no puede mostrar el 3D. Los números y las secciones siguen disponibles en la barra superior.</p>
           </div>
-        )}
+        ) : null}
       </main>
+      {(!introVista || saliendo) && <MapaIntro saliendo={introVista} />}
       <aside className={`lateral izq ${cajon === 'escenario' ? 'abierto' : ''}`}><PanelEscenario /></aside>
       <aside className={`lateral der ${cajon === 'directo' ? 'abierto' : ''}`}><PanelDirecto /></aside>
       <nav className="pestanas">

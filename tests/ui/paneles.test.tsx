@@ -1,6 +1,7 @@
 import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+vi.mock('react-leaflet', async () => (await import('../mapa/mockLeaflet')).mockLeaflet);
 import App from '../../src/App';
 import { DATOS } from '../../src/datos/datos';
 import { xurro } from '../../src/estado/store';
@@ -19,6 +20,7 @@ beforeEach(() => {
   xurro().reiniciarDia();
   xurro().seleccionar(null);
   xurro().abrirSeccion(null);
+  xurro().terminarIntro();
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 

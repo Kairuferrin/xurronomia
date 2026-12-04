@@ -1,5 +1,6 @@
 import { DATOS } from '../../datos/datos';
 import { fmtNum, fmtPct } from '../../formato';
+import { xurro } from '../../estado/store';
 import { Etiqueta } from '../Etiqueta';
 
 export function Ubicacion() {
@@ -19,6 +20,7 @@ export function Ubicacion() {
       <p>
         Coordenadas aproximadas: {fmtNum(DATOS.facultad.ubicacion.lat, 4)}, {fmtNum(DATOS.facultad.ubicacion.lon, 4)} <Etiqueta fuente="observado" nota="OpenStreetMap" />.
       </p>
+      <p><button type="button" onClick={() => xurro().abrirMapa()}>Ver en el mapa</button></p>
     </div>
   );
 }

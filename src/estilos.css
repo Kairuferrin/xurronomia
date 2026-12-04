@@ -82,3 +82,15 @@ button { font: inherit; cursor: pointer; }
 }
 
 .tabla-scroll { overflow-x: auto; max-width: 100%; }
+
+.mapa-intro { position: absolute; inset: 0; z-index: 40; background: #e9e1d2; transition: opacity 0.9s ease; }
+.mapa-intro.saliendo { opacity: 0; pointer-events: none; }
+.mapa-leaflet { position: absolute; inset: 0; }
+.mapa-cartel { position: absolute; z-index: 1000; top: 16px; left: 50%; transform: translateX(-50%); width: min(92vw, 520px);
+  background: var(--panel); border-radius: 12px; padding: 10px 16px; text-align: center; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); }
+.mapa-cartel h1 { margin: 0; font-size: 20px; color: #7a3e1d; } .mapa-cartel p { margin: 4px 0 0; font-size: 14px; }
+.mapa-botones { position: absolute; z-index: 1000; left: 0; right: 0; bottom: 24px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; padding: 0 12px; }
+.mapa-botones button { padding: 12px 18px; border-radius: 24px; border: 2px solid #7a3e1d; background: #fff; color: #7a3e1d; font-weight: 600; }
+.mapa-botones button.primario { background: #7a3e1d; color: #f4c27a; }
+.pin-xurro span { display: inline-block; transform: translate(-50%, -100%); white-space: nowrap; background: #7a3e1d; color: #f4c27a;
+  font-weight: 700; font-size: 13px; padding: 5px 10px; border-radius: 14px; border: 2px solid #f4c27a; box-shadow: 0 2px 8px rgba(0,0,0,.4); }

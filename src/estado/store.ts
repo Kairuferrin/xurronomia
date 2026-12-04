@@ -15,6 +15,11 @@ export type Velocidad = 0 | 1 | 5 | 20;
 const INICIO = DATOS.horario.diaInicio;
 const FIN = DATOS.horario.diaFin;
 const DT_MAX = 0.25;
+const CLAVE_INTRO = 'xurronomia.introVista';
+
+const leerIntro = (): boolean => {
+  try { return localStorage.getItem(CLAVE_INTRO) === '1'; } catch { return false; }
+};
 
 export const estaAbierto = (m: number): boolean =>
   DATOS.horario.abre.some(([a, b]) => m >= a && m < b);
@@ -46,6 +51,7 @@ interface Estado {
   seleccionar(id: ObjetoId | null): void;
   abrirSeccion(id: SeccionId | null): void;
   terminarIntro(): void;
+  abrirMapa(): void;
   setPlan(p: { raciones?: number; ticket?: number; foodCost?: number; canon?: number }): void;
 }
 
@@ -84,7 +90,7 @@ export const useXurro = create<Estado>()((set, get) => {
     finDia: false,
     seleccion: null,
     seccion: null,
-    introVista: false,
+    introVista: leerIntro(),
     planRaciones: null,
     planTicket: null,
     planFoodCost: null,
@@ -128,7 +134,12 @@ export const useXurro = create<Estado>()((set, get) => {
     reiniciarDia: () => reiniciar(),
     seleccionar: (seleccion) => set({ seleccion }),
     abrirSeccion: (seccion) => set({ seccion }),
-    terminarIntro: () => set({ introVista: true }),
+    terminarIntro: () => {
+      try { localStorage.setItem(CLAVE_INTRO, '1'); } catch { /* almacenamiento bloqueado: seguimos */ }
+      set({ introVista: true });
+    },
+    // Reabre el mapa solo en esta sesión; no borra lo guardado.
+    abrirMapa: () => set({ introVista: false, seccion: null }),
     setPlan: ({ raciones, ticket, foodCost, canon }) =>
       set((s) => ({
         planRaciones: raciones ?? s.planRaciones,
