@@ -60,7 +60,7 @@ tests/  (espejo de src/: economia/, sim/, estado/, ui/, mapa/, formato.test.ts, 
 
 ---
 
-### Tarea 1: Proyecto, datos y modelo económico
+### Task 1: Proyecto, datos y modelo económico
 
 **Archivos:**
 - Crear: `package.json`, `vite.config.ts`, `tsconfig.json`, `index.html`, `.gitignore`, `src/main.tsx`, `src/App.tsx` (placeholder "Xurronomía"), `src/datos/tipos.ts`, `src/datos/datos.ts`, `src/formato.ts`, `src/economia/modelo.ts`
@@ -144,7 +144,7 @@ expect(eurHoraSocio(758.3, 3)).toBeCloseTo(10.53, 1);
 
 ---
 
-### Tarea 2: Demanda y llegadas
+### Task 2: Demanda y llegadas
 
 **Archivos:** crear `src/sim/rng.ts`, `src/sim/demanda.ts` · test `tests/sim/demanda.test.ts`
 
@@ -176,7 +176,7 @@ expect(lz.filter(l => l.tipo === 'regalo').every(l => (l.minuto>=600&&l.minuto<6
 
 ---
 
-### Tarea 3: Capacidad y motor de simulación
+### Task 3: Capacidad y motor de simulación
 
 **Archivos:** crear `src/sim/capacidad.ts`, `src/sim/motor.ts` · tests `tests/sim/capacidad.test.ts`, `tests/sim/motor.test.ts`
 
@@ -237,7 +237,7 @@ expect(s.avanzar(490)).toEqual([]);                                             
 
 ---
 
-### Tarea 4: Store y reloj
+### Task 4: Store y reloj
 
 **Archivos:** crear `src/estado/store.ts` · test `tests/estado/store.test.ts`
 
@@ -275,7 +275,7 @@ expect(xurro().minuto).toBe(450);
 
 ---
 
-### Tarea 5: Estructura de la interfaz (barra, paneles, etiqueta, sin WebGL)
+### Task 5: Estructura de la interfaz (barra, paneles, etiqueta, sin WebGL)
 
 **Archivos:** crear `src/ui/Etiqueta.tsx`, `src/ui/BarraSuperior.tsx`, `src/ui/PanelEscenario.tsx`, `src/ui/PanelDirecto.tsx`, `src/ui/ResumenDia.tsx`, `src/ui/Seccion.tsx`, `src/escena/webgl.ts`, `src/escena/Escena.tsx` (de momento un `<Canvas>` con un plano), `src/estilos.css`; modificar `src/App.tsx` · tests `tests/ui/paneles.test.tsx`
 
@@ -313,7 +313,7 @@ expect(screen.getByRole('button', { name: 'Números' })).toBeInTheDocument();
 
 ---
 
-### Tarea 6: Panel "qué pasaría si…" y sección Números
+### Task 6: Panel "qué pasaría si…" y sección Números
 
 **Archivos:** crear `src/ui/PanelQueSiPasaria.tsx`, `src/ui/secciones/Numeros.tsx` · test `tests/ui/numeros.test.tsx`
 
@@ -346,7 +346,7 @@ expect(screen.getByText(/2,3 %/)).toBeInTheDocument();   // penetración con 6.4
 
 ---
 
-### Tarea 7: Escena 3D base (plaza, edificios, remolque, sol, cámara)
+### Task 7: Escena 3D base (plaza, edificios, remolque, sol, cámara)
 
 **Archivos:** crear `src/escena/Plaza.tsx`, `src/escena/Edificios.tsx`, `src/escena/Remolque.tsx`, `src/escena/Sol.tsx`; completar `src/escena/Escena.tsx`.
 
@@ -366,7 +366,7 @@ expect(screen.getByText(/2,3 %/)).toBeInTheDocument();   // penetración con 6.4
 
 ---
 
-### Tarea 8: Personas (clientes, cola, transeúntes, equipo)
+### Task 8: Personas (clientes, cola, transeúntes, equipo)
 
 **Archivos:** crear `src/escena/rutas.ts`, `src/escena/Personas.tsx` · test `tests/escena/rutas.test.ts`
 
@@ -390,7 +390,7 @@ expect(rutaTranseunte(3)).toEqual(rutaTranseunte(3));
 
 ---
 
-### Tarea 9: Clima y marketing en la escena
+### Task 9: Clima y marketing en la escena
 
 **Archivos:** crear `src/escena/Clima.tsx`, `src/escena/MarketingEscena.tsx`
 
@@ -408,7 +408,7 @@ expect(rutaTranseunte(3)).toEqual(rutaTranseunte(3));
 
 ---
 
-### Tarea 10: Objetos interactivos y fichas
+### Task 10: Objetos interactivos y fichas
 
 **Archivos:** crear `src/escena/Hotspots.tsx`, `src/ui/fichas.ts`, `src/ui/Ficha.tsx` · test `tests/ui/fichas.test.tsx`
 
@@ -436,7 +436,7 @@ xurro().seleccionar('caja'); render(<Ficha />); expect(screen.getByText(/Accione
 
 ---
 
-### Tarea 11: Secciones de lectura
+### Task 11: Secciones de lectura
 
 **Archivos:** crear `src/ui/secciones/{Carta,Ubicacion,Competencia,Marketing,Riesgos,Equipo,Fuentes}.tsx`, `src/mapa/distancia.ts` · test `tests/ui/secciones.test.tsx`
 
@@ -472,7 +472,7 @@ expect(screen.queryByText(/crep/i)).toBeNull();                                 
 
 ---
 
-### Tarea 12: Mapa de entrada y transición a la escena
+### Task 12: Mapa de entrada y transición a la escena
 
 **Archivos:** crear `src/mapa/MapaIntro.tsx`, `src/escena/CamaraIntro.tsx`; modificar `src/App.tsx` · test `tests/mapa/intro.test.tsx`
 
@@ -502,7 +502,7 @@ render(<App />); expect(screen.getByRole('button', { name: /Saltar intro/ })).to
 
 ---
 
-### Tarea 13: Pulido final, build y documentación
+### Task 13: Pulido final, build y documentación
 
 **Archivos:** crear `README.md`; ajustes donde haga falta.
 
