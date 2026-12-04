@@ -1,6 +1,7 @@
 import { DATOS } from '../datos/datos';
 import { margenPorVenta, puntoEquilibrio } from '../economia/modelo';
 import { useXurro } from '../estado/store';
+import { Etiqueta } from './Etiqueta';
 import { fmtEur, fmtNum } from '../formato';
 import { capacidadHora } from '../sim/capacidad';
 
@@ -32,15 +33,18 @@ export function PanelDirecto() {
         <dt>Margen acumulado</dt><dd>{fmtEur(snap.margen, 2)}</dd>
         <dt>Cola ahora</dt><dd>{fmtNum(snap.cola.length)}</dd>
         <dt>Ventas perdidas</dt><dd>{fmtNum(snap.perdidas)}</dd>
-        <dt>Capacidad por hora</dt><dd>{fmtNum(cap.totalHora, 1)}</dd>
+        <dt>Capacidad por hora <Etiqueta fuente="supuesto" nota="pendiente de entrevista" /></dt><dd>{fmtNum(cap.totalHora, 1)}</dd>
         <dt>Cuello de botella</dt><dd>{cap.cuello === 'freidora' ? 'freidora' : 'atención'}</dd>
       </dl>
       <p className="barra-texto">
-        <span>Punto de equilibrio: {fmtNum(equilibrio)} {superado ? '✓' : ''}</span>
+        <span>Punto de equilibrio: {fmtNum(equilibrio)} {superado ? '✓' : ''}</span>{' '}
+        <Etiqueta fuente="derivado" nota="gastos fijos ÷ (días al mes × margen por venta)" />
       </p>
       <div className="progreso"><div className={superado ? 'ok' : ''} style={{ width: pct(snap.vendidas, equilibrio) }} /></div>
       <div className="progreso"><div style={{ width: pct(snap.vendidas, objetivo) }} /></div>
-      <p className="nota">{fmtNum(snap.vendidas)} / {fmtNum(objetivo)} raciones objetivo</p>
+      <p className="nota">{fmtNum(snap.vendidas)} / {fmtNum(objetivo)} raciones objetivo <Etiqueta fuente={esc.racionesDia.fuente} nota={esc.racionesDia.nota} /></p>
+      <p className="nota">Ticket medio {fmtEur(ticket, 2)} <Etiqueta fuente={DATOS.negocio.ticketMedio.fuente} nota={DATOS.negocio.ticketMedio.nota} /></p>
+      <p className="nota">Simulación con valores supuestos <Etiqueta fuente="supuesto" nota="ventas, cola y pérdidas salen de supuestos de demanda y capacidad" /></p>
     </div>
   );
 }

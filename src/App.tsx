@@ -49,8 +49,8 @@ export default function App() {
       <aside className={`lateral izq ${cajon === 'escenario' ? 'abierto' : ''}`}><PanelEscenario /></aside>
       <aside className={`lateral der ${cajon === 'directo' ? 'abierto' : ''}`}><PanelDirecto /></aside>
       <nav className="pestanas">
-        <button type="button" className={cajon === 'escenario' ? 'activo' : ''} onClick={() => alternar('escenario')}>Escenario</button>
-        <button type="button" className={cajon === 'directo' ? 'activo' : ''} onClick={() => alternar('directo')}>En directo</button>
+        <button type="button" aria-pressed={cajon === 'escenario'} className={cajon === 'escenario' ? 'activo' : ''} onClick={() => alternar('escenario')}>Escenario</button>
+        <button type="button" aria-pressed={cajon === 'directo'} className={cajon === 'directo' ? 'activo' : ''} onClick={() => alternar('directo')}>En directo</button>
       </nav>
       {finDia && <ResumenDia />}
       {TITULOS.map(([id, t]) => <Seccion key={id} id={id} titulo={t} />)}

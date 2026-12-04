@@ -2,6 +2,7 @@ import { DATOS } from '../datos/datos';
 import { margenPorVenta, planMensual, puntoEquilibrio } from '../economia/modelo';
 import { useXurro, xurro } from '../estado/store';
 import { fmtEur, fmtNum } from '../formato';
+import { Etiqueta } from './Etiqueta';
 
 export function ResumenDia() {
   const snap = useXurro((s) => s.snapshot);
@@ -22,12 +23,12 @@ export function ResumenDia() {
       <div className="resumen-cols">
         <div data-testid="resumen-plan">
           <h4>Plan</h4>
-          <p>{fmtNum(raciones)} raciones</p>
-          <p>Margen diario: {fmtEur(raciones * margen, 2)}</p>
-          <p>Beneficio mensual: {fmtEur(plan.beneficio)}</p>
+          <p>{fmtNum(raciones)} raciones <Etiqueta fuente={esc.racionesDia.fuente} nota={esc.racionesDia.nota} /></p>
+          <p>Margen diario: {fmtEur(raciones * margen, 2)} <Etiqueta fuente={DATOS.negocio.ticketMedio.fuente} nota="margen por venta calculado con el ticket medio" /></p>
+          <p>Beneficio mensual: {fmtEur(plan.beneficio)} <Etiqueta fuente="derivado" nota="margen mensual − gastos fijos" /></p>
         </div>
         <div data-testid="resumen-sim">
-          <h4>Simulación</h4>
+          <h4>Simulación <Etiqueta fuente="supuesto" nota="valores supuestos de demanda y capacidad" /></h4>
           <p>{fmtNum(snap.vendidas)} raciones</p>
           <p>Margen diario: {fmtEur(snap.margen, 2)}</p>
           <p>Ingresos: {fmtEur(snap.ingresos, 2)}</p>
@@ -35,7 +36,7 @@ export function ResumenDia() {
           {snap.regalados > 0 && <p>Regalados: {fmtNum(snap.regalados)}</p>}
         </div>
       </div>
-      <p className="nota">{snap.vendidas >= equilibrio ? 'Supera' : 'No llega a'} las {fmtNum(equilibrio)} raciones del equilibrio.</p>
+      <p className="nota">{snap.vendidas >= equilibrio ? 'Supera' : 'No llega a'} las {fmtNum(equilibrio)} raciones del equilibrio <Etiqueta fuente="derivado" nota="gastos fijos ÷ (días al mes × margen por venta)" />.</p>
       <button type="button" className="destacado" onClick={() => xurro().setVelocidad(5)}>Repetir el día</button>
     </div>
   );

@@ -17,7 +17,7 @@ export function PanelEscenario() {
       <h3>Escenario</h3>
       <div className="fichas">
         {DATOS.escenarios.map((e) => (
-          <button type="button" key={e.id} className={e.id === escenarioId ? 'activo' : ''} onClick={() => s().setEscenario(e.id)}>
+          <button type="button" key={e.id} aria-pressed={e.id === escenarioId} className={e.id === escenarioId ? 'activo' : ''} onClick={() => s().setEscenario(e.id)}>
             {e.nombre}
           </button>
         ))}
@@ -27,7 +27,7 @@ export function PanelEscenario() {
       <div className="fichas">
         {VELOCIDADES.map(([v, t]) => (
           <button
-            type="button" key={v} className={v === velocidad ? 'activo' : ''}
+            type="button" key={v} aria-pressed={v === velocidad} className={v === velocidad ? 'activo' : ''}
             onClick={() => s().setVelocidad(v)}
           >
             {t}
@@ -45,7 +45,7 @@ export function PanelEscenario() {
         {PERSONAS.map((n) => (
           <button
             type="button" key={n} aria-label={`${n} ${n === 1 ? 'persona' : 'personas'}`}
-            className={equipo.length === n ? 'activo' : ''} onClick={() => s().setEquipo(equipoPorDefecto(n))}
+            aria-pressed={equipo.length === n} className={equipo.length === n ? 'activo' : ''} onClick={() => s().setEquipo(equipoPorDefecto(n))}
           >
             {n}
           </button>

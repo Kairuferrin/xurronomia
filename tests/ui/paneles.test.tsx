@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../../src/App';
@@ -45,6 +45,7 @@ describe('interfaz', () => {
     render(<PanelDirecto />);
     expect(screen.getByTestId('vendidas')).toHaveTextContent('150');
     expect(screen.getByText(/equilibrio/i)).toBeInTheDocument();
+    expect(screen.getAllByText('supuesto').length).toBeGreaterThan(0);
   });
 
   it('ResumenDia compara plan y simulación', () => {
@@ -52,6 +53,7 @@ describe('interfaz', () => {
     render(<ResumenDia />);
     expect(screen.getByTestId('resumen-plan')).toHaveTextContent('150');
     expect(screen.getByTestId('resumen-sim')).toHaveTextContent('150');
+    expect(within(screen.getByTestId('resumen-plan')).getAllByText(/^(proyecto|derivado|supuesto)$/).length).toBeGreaterThan(0);
   });
 
   it('sin WebGL muestra el aviso y mantiene la barra', () => {
