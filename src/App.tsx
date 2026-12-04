@@ -8,6 +8,18 @@ import { PanelEscenario } from './ui/PanelEscenario';
 import { ResumenDia } from './ui/ResumenDia';
 import { Seccion } from './ui/Seccion';
 import { Numeros } from './ui/secciones/Numeros';
+import { Carta } from './ui/secciones/Carta';
+import { Ubicacion } from './ui/secciones/Ubicacion';
+import { Competencia } from './ui/secciones/Competencia';
+import { Marketing } from './ui/secciones/Marketing';
+import { Riesgos } from './ui/secciones/Riesgos';
+import { Equipo } from './ui/secciones/Equipo';
+import { Fuentes } from './ui/secciones/Fuentes';
+
+const CONTENIDO: Partial<Record<SeccionId, () => JSX.Element>> = {
+  carta: Carta, numeros: Numeros, ubicacion: Ubicacion, competencia: Competencia,
+  marketing: Marketing, riesgos: Riesgos, equipo: Equipo, fuentes: Fuentes,
+};
 
 const Escena = lazy(() => import('./escena/Escena'));
 
@@ -56,7 +68,10 @@ export default function App() {
       </nav>
       <Ficha />
       {finDia && <ResumenDia />}
-      {TITULOS.map(([id, t]) => <Seccion key={id} id={id} titulo={t}>{id === 'numeros' && <Numeros />}</Seccion>)}
+      {TITULOS.map(([id, t]) => {
+        const Contenido = CONTENIDO[id];
+        return <Seccion key={id} id={id} titulo={t}>{Contenido && <Contenido />}</Seccion>;
+      })}
     </div>
   );
 }
