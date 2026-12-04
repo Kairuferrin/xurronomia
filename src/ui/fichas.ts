@@ -61,7 +61,7 @@ export const fichas: Record<ObjetoId, () => Contenido> = {
       { etiqueta: 'Coste del datáfono por venta', valor: fmtEur(N.datafono.valor, 2), fuente: N.datafono.fuente },
       { etiqueta: 'Sellos para el "dividendo"', valor: fmtNum(N.sellosDividendo.valor), fuente: N.sellosDividendo.fuente },
     ],
-    texto: 'Tarjeta de sellos "Acciones Xurronomía": 10 sellos = "dividendo".',
+    texto: `Tarjeta de sellos "Acciones Xurronomía": ${fmtNum(N.sellosDividendo.valor)} sellos = "dividendo".`,
   }),
   remolque: () => ({
     titulo: 'Remolque: inversión',

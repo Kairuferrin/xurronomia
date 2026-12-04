@@ -5,6 +5,7 @@ import { Vector3 } from 'three';
 import type { OrbitControls as Controles } from 'three-stdlib';
 import { useXurro, xurro, type ObjetoId } from '../estado/store';
 import { DATOS } from '../datos/datos';
+import { fichas } from '../ui/fichas';
 import { PUNTO_BAR } from './Edificios';
 import { PUNTOS, TOP, VY0 } from './puntos';
 
@@ -36,18 +37,19 @@ function CamaraFoco() {
   const controles = useThree((s) => s.controls) as Controles | null;
   const seleccion = useXurro((s) => s.seleccion);
   const previa = useRef<Vista | null>(null);
-  const anim = useRef<{ t: number; de: Vista; a: Vista } | null>(null);
+  const anim = useRef<{ t: number; de: Vista; a: Vista; retorno?: boolean } | null>(null);
 
   useEffect(() => {
     if (!controles) return;
     const ahora: Vista = { pos: camera.position.clone(), objetivo: controles.target.clone() };
     if (seleccion) {
-      if (!previa.current) previa.current = ahora;
+      // Durante el regreso la pose actual es de paso: la vista original es el destino de esa animación.
+      if (!previa.current) previa.current = anim.current?.retorno ? anim.current.a : ahora;
       const foco = HOTSPOTS[seleccion];
       const dir = previa.current.pos.clone().sub(previa.current.objetivo).normalize();
       anim.current = { t: 0, de: ahora, a: { pos: foco.clone().addScaledVector(dir, DISTANCIA), objetivo: foco.clone() } };
     } else if (previa.current) {
-      anim.current = { t: 0, de: ahora, a: previa.current };
+      anim.current = { t: 0, de: ahora, a: previa.current, retorno: true };
       previa.current = null;
     }
     // Si el usuario cierra la ficha a mitad de animación, también vuelve a la vista previa guardada.
@@ -89,6 +91,9 @@ function SeguirFicha() {
 export function Hotspots() {
   const lluvia = useXurro((s) => DATOS.escenarios.find((e) => e.id === s.escenarioId)?.clima === 'lluvia');
   const seleccion = useXurro((s) => s.seleccion);
+  useEffect(() => {
+    if (!lluvia && xurro().seleccion === 'toldo') xurro().seleccionar(null);
+  }, [lluvia]);
   const ids = (Object.keys(HOTSPOTS) as ObjetoId[]).filter((id) => id !== 'toldo' || lluvia);
   return (
     <>
@@ -99,7 +104,7 @@ export function Hotspots() {
           <button
             type="button"
             className={`hotspot${seleccion === id ? ' activo' : ''}`}
-            aria-label={`Ver ficha: ${id}`}
+            aria-label={`Ver ficha: ${fichas[id]().titulo}`}
             data-hotspot={id}
             onClick={() => xurro().seleccionar(seleccion === id ? null : id)}
           >

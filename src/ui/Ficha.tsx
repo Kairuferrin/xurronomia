@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect } from 'react';
 import { useXurro } from '../estado/store';
 import { Etiqueta } from './Etiqueta';
 import { fichas } from './fichas';
@@ -11,28 +11,33 @@ export function Ficha() {
   useXurro((s) => s.escenarioId);
   useXurro((s) => s.aprendizaje);
   const seleccionar = useXurro((s) => s.seleccionar);
-  const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
     if (!id) return;
     const alTeclear = (e: KeyboardEvent) => { if (e.key === 'Escape') seleccionar(null); };
-    const alPulsar = (e: PointerEvent) => {
-      const t = e.target as Element | null;
-      if (t?.closest?.('.ficha-obj, .hotspot')) return;
-      seleccionar(null);
+    // Solo un clic de verdad (sin arrastre) fuera de la ficha la cierra: arrastrar orbita la cámara.
+    let inicio: { x: number; y: number } | null = null;
+    const fuera = (e: Event) => !(e.target as Element | null)?.closest?.('.ficha-obj, .hotspot');
+    const alBajar = (e: PointerEvent) => { inicio = fuera(e) ? { x: e.clientX, y: e.clientY } : null; };
+    const alSubir = (e: PointerEvent) => {
+      const i = inicio;
+      inicio = null;
+      if (i && fuera(e) && Math.hypot(e.clientX - i.x, e.clientY - i.y) < 5) seleccionar(null);
     };
     document.addEventListener('keydown', alTeclear);
-    document.addEventListener('pointerdown', alPulsar);
+    document.addEventListener('pointerdown', alBajar);
+    document.addEventListener('pointerup', alSubir);
     return () => {
       document.removeEventListener('keydown', alTeclear);
-      document.removeEventListener('pointerdown', alPulsar);
+      document.removeEventListener('pointerdown', alBajar);
+      document.removeEventListener('pointerup', alSubir);
     };
   }, [id, seleccionar]);
 
   if (!id) return null;
   const f = fichas[id]();
   return (
-    <section ref={ref} className="ficha-obj" role="dialog" aria-label={f.titulo}>
+    <section className="ficha-obj" role="dialog" aria-label={f.titulo}>
       <header>
         <h3>{f.titulo}</h3>
         <button type="button" onClick={() => seleccionar(null)} aria-label="Cerrar">×</button>

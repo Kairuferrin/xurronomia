@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { xurro, type ObjetoId } from '../../src/estado/store';
@@ -65,6 +65,18 @@ describe('Ficha', () => {
     expect(xurro().seleccion).toBeNull();
     xurro().seleccionar('caja');
     await user.click(await screen.findByRole('button', { name: 'Cerrar' }));
+    expect(xurro().seleccion).toBeNull();
+  });
+  it('arrastrar fuera no la cierra; un clic sin movimiento sí', () => {
+    xurro().seleccionar('caja');
+    render(<><Ficha /><div data-testid="lienzo" /></>);
+    const l = screen.getByTestId('lienzo');
+    fireEvent.pointerDown(l, { clientX: 100, clientY: 100 });
+    fireEvent.pointerMove(l, { clientX: 140, clientY: 100 });
+    fireEvent.pointerUp(l, { clientX: 140, clientY: 100 });
+    expect(xurro().seleccion).toBe('caja');
+    fireEvent.pointerDown(l, { clientX: 100, clientY: 100 });
+    fireEvent.pointerUp(l, { clientX: 101, clientY: 100 });
     expect(xurro().seleccion).toBeNull();
   });
 });
