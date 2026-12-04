@@ -86,7 +86,7 @@ export const useXurro = create<Estado>()((set, get) => {
     planRaciones: null,
     planTicket: null,
 
-    setEscenario: (escenarioId) => reiniciar({ escenarioId }),
+    setEscenario: (escenarioId) => reiniciar({ escenarioId, planRaciones: null }),
     setEquipo: (equipo) => reiniciar({ equipo }),
     setAprendizaje: (aprendizaje) => reiniciar({ aprendizaje }),
     setVelocidad: (v) => {

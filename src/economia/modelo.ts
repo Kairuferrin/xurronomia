@@ -3,17 +3,25 @@ import { DATOS } from '../datos/datos';
 const N = DATOS.negocio;
 
 /** Margen por venta (IVA incl. de entrada). El food cost se fija en € sobre el precio de lista. */
-export function margenPorVenta(precioCobradoConIva: number, precioListaConIva: number = precioCobradoConIva): number {
+export function margenPorVenta(
+  precioCobradoConIva: number,
+  precioListaConIva: number = precioCobradoConIva,
+  foodCost: number = N.foodCost.valor,
+): number {
   const iva = 1 + N.iva.valor;
-  return precioCobradoConIva / iva - (N.foodCost.valor * precioListaConIva) / iva - N.envase.valor - N.datafono.valor;
+  return precioCobradoConIva / iva - (foodCost * precioListaConIva) / iva - N.envase.valor - N.datafono.valor;
 }
 
-export function gastosFijosMes(): number {
-  return DATOS.gastosFijos.partidas.reduce((a, p) => a + p.dato.valor, 0);
+/** `canon` sustituye la partida «Canon UB» (override del panel). */
+export function gastosFijosMes(canon?: number): number {
+  return DATOS.gastosFijos.partidas.reduce(
+    (a, p) => a + (canon !== undefined && p.nombre === 'Canon UB' ? canon : p.dato.valor),
+    0,
+  );
 }
 
-export function puntoEquilibrio(margen: number): number {
-  return Math.ceil(gastosFijosMes() / (N.diasMes.valor * margen));
+export function puntoEquilibrio(margen: number, fijos: number = gastosFijosMes()): number {
+  return Math.ceil(fijos / (N.diasMes.valor * margen));
 }
 
 export interface PlanMensual {
@@ -26,10 +34,10 @@ export interface PlanMensual {
   mesesGenerarInversion: number | null;
 }
 
-export function planMensual(racionesDia: number, margen: number): PlanMensual {
+export function planMensual(racionesDia: number, margen: number, fijos: number = gastosFijosMes()): PlanMensual {
   const ventasMes = racionesDia * N.diasMes.valor;
   const margenMes = ventasMes * margen;
-  const beneficio = margenMes - gastosFijosMes();
+  const beneficio = margenMes - fijos;
   const inversorMes = beneficio * N.partInversor.valor;
   const socioMes = (beneficio * (1 - N.partInversor.valor)) / N.socios.valor;
   const positivo = beneficio > 0;

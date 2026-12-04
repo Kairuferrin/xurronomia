@@ -6,6 +6,7 @@ import { PanelDirecto } from './ui/PanelDirecto';
 import { PanelEscenario } from './ui/PanelEscenario';
 import { ResumenDia } from './ui/ResumenDia';
 import { Seccion } from './ui/Seccion';
+import { Numeros } from './ui/secciones/Numeros';
 
 const Escena = lazy(() => import('./escena/Escena'));
 
@@ -53,7 +54,7 @@ export default function App() {
         <button type="button" aria-pressed={cajon === 'directo'} className={cajon === 'directo' ? 'activo' : ''} onClick={() => alternar('directo')}>En directo</button>
       </nav>
       {finDia && <ResumenDia />}
-      {TITULOS.map(([id, t]) => <Seccion key={id} id={id} titulo={t} />)}
+      {TITULOS.map(([id, t]) => <Seccion key={id} id={id} titulo={t}>{id === 'numeros' && <Numeros />}</Seccion>)}
     </div>
   );
 }

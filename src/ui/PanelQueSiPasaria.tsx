@@ -1,0 +1,109 @@
+import { useState, type ReactNode } from 'react';
+import { DATOS } from '../datos/datos';
+import type { Fuente } from '../datos/tipos';
+import { eurHoraSocio, gastosFijosMes, margenPorVenta, planMensual, puntoEquilibrio } from '../economia/modelo';
+import { useXurro, xurro } from '../estado/store';
+import { fmtEur, fmtNum } from '../formato';
+import { capacidadHora, equipoPorDefecto } from '../sim/capacidad';
+import { Etiqueta } from './Etiqueta';
+
+const N = DATOS.negocio;
+
+function Deslizador(p: {
+  id: string; etiqueta: string; valor: number; min: number; max: number; paso: number;
+  texto: string; fuente: Fuente; nota?: string; onChange: (v: number) => void;
+}) {
+  return (
+    <div className="deslizador">
+      <label htmlFor={p.id}>{p.etiqueta}</label>
+      <input
+        id={p.id} type="range" min={p.min} max={p.max} step={p.paso} value={p.valor}
+        onChange={(e) => p.onChange(Number(e.target.value))}
+      />
+      <output htmlFor={p.id}>{p.texto}</output> <Etiqueta fuente={p.fuente} nota={p.nota} />
+    </div>
+  );
+}
+
+function Resultado(p: { id: string; titulo: string; children: ReactNode; fuente?: Fuente }) {
+  return (
+    <div className="resultado">
+      <dt>{p.titulo}</dt>
+      <dd data-testid={p.id}>{p.children} <Etiqueta fuente={p.fuente ?? 'derivado'} /></dd>
+    </div>
+  );
+}
+
+export function PanelQueSiPasaria() {
+  const escenarioId = useXurro((s) => s.escenarioId);
+  const equipo = useXurro((s) => s.equipo);
+  const planRaciones = useXurro((s) => s.planRaciones);
+  const planTicket = useXurro((s) => s.planTicket);
+  const [foodCost, setFoodCost] = useState(Math.round(N.foodCost.valor * 100));
+  const [canon, setCanon] = useState(DATOS.gastosFijos.partidas.find((p) => p.nombre === 'Canon UB')!.dato.valor);
+
+  const esc = DATOS.escenarios.find((e) => e.id === escenarioId)!;
+  const raciones = planRaciones ?? esc.racionesDia.valor;
+  const ticket = planTicket ?? N.ticketMedio.valor;
+  const personas = equipo.length;
+
+  const margen = margenPorVenta(ticket, ticket, foodCost / 100);
+  const fijos = gastosFijosMes(canon);
+  const equilibrio = puntoEquilibrio(margen, fijos);
+  const plan = planMensual(raciones, margen, fijos);
+  const eurHora = eurHoraSocio(plan.socioMes, personas);
+  const maximo = Math.round(capacidadHora(equipo).totalHora * N.horasAperturaDia.valor);
+  const recup = plan.mesesRecuperacionInversor;
+
+  return (
+    <div className="panel panel-que-si">
+      <h3>Qué pasaría si…</h3>
+      <Deslizador
+        id="qs-raciones" etiqueta="Raciones al día" valor={raciones} min={0} max={450} paso={1}
+        texto={fmtNum(raciones)} fuente={planRaciones === null ? esc.racionesDia.fuente : 'supuesto'}
+        onChange={(v) => xurro().setPlan({ raciones: v })}
+      />
+      {raciones > maximo && (
+        <p className="aviso">Con este equipo, el máximo es {fmtNum(maximo)} raciones/día.</p>
+      )}
+      <Deslizador
+        id="qs-ticket" etiqueta="Ticket medio" valor={ticket} min={2.5} max={4} paso={0.05}
+        texto={fmtEur(ticket, 2)} fuente={N.ticketMedio.fuente} nota={N.ticketMedio.nota}
+        onChange={(v) => xurro().setPlan({ ticket: Math.round(v * 100) / 100 })}
+      />
+      <Deslizador
+        id="qs-personas" etiqueta="Personas por turno" valor={personas} min={1} max={4} paso={1}
+        texto={String(personas)} fuente="supuesto"
+        onChange={(v) => xurro().setEquipo(equipoPorDefecto(v as 1 | 2 | 3 | 4))}
+      />
+      <Deslizador
+        id="qs-food" etiqueta="Food cost" valor={foodCost} min={15} max={30} paso={1}
+        texto={`${foodCost} %`} fuente={N.foodCost.fuente} nota={N.foodCost.nota} onChange={setFoodCost}
+      />
+      <Deslizador
+        id="qs-canon" etiqueta="Canon UB" valor={canon} min={0} max={800} paso={10}
+        texto={`${fmtEur(canon)}/mes`} fuente="supuesto" onChange={setCanon}
+      />
+      <dl className="resultados">
+        <Resultado id="margen" titulo="Margen por venta">{fmtEur(margen, 2)}</Resultado>
+        <Resultado id="equilibrio" titulo="Punto de equilibrio">{fmtNum(equilibrio)} raciones/día</Resultado>
+        <Resultado id="beneficio" titulo="Beneficio mensual si todo el mes fuera así">{fmtEur(plan.beneficio)}</Resultado>
+        <Resultado id="inversor" titulo="Parte del inversor (20 %)">{fmtEur(plan.inversorMes)}/mes</Resultado>
+        <Resultado id="socio" titulo="Parte de cada socio">{fmtEur(plan.socioMes)}/mes</Resultado>
+        <Resultado id="recuperacion" titulo="El inversor recupera sus 19.000 €">
+          {recup === null
+            ? 'No recupera la inversión'
+            : `≈ ${fmtNum(recup)} meses lectivos (≈ ${fmtNum(recup / 10, 1)} cursos)`}
+        </Resultado>
+        <Resultado id="generar" titulo="El negocio genera 19.000 €">
+          {plan.mesesGenerarInversion === null ? 'No llega a generarlos' : `≈ ${fmtNum(plan.mesesGenerarInversion, 1)} meses lectivos`}
+        </Resultado>
+        <Resultado id="eurHora" titulo="€/hora por socio">{fmtEur(eurHora, 2)}/h</Resultado>
+      </dl>
+      <p className="nota">
+        El −20 % de la última media hora no está incluido en el plan: es una campaña para vender lo que sobra y cuesta
+        unos 200 €/mes (ver simulación).
+      </p>
+    </div>
+  );
+}
