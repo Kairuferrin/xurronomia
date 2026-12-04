@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import { capacidadHora, equipoPorDefecto, validarEquipo } from '../../src/sim/capacidad';
+
+describe('equipoPorDefecto', () => {
+  it('reparte los puestos según el número de personas', () => {
+    expect(equipoPorDefecto(1)).toEqual([['freir', 'cobrar', 'emplatar']]);
+    expect(equipoPorDefecto(2)).toEqual([['freir'], ['cobrar', 'emplatar']]);
+    expect(equipoPorDefecto(3)).toEqual([['freir'], ['cobrar'], ['emplatar']]);
+    expect(equipoPorDefecto(4)).toEqual([['freir'], ['cobrar'], ['emplatar'], ['apoyo']]);
+  });
+});
+
+describe('capacidadHora', () => {
+  it('2 personas: cuello en atención', () => {
+    const c2 = capacidadHora(equipoPorDefecto(2));
+    expect(c2.atencionHora).toBeCloseTo(72, 1);
+    expect(c2.freidoraHora).toBeCloseTo(84.2, 1);
+    expect(c2.totalHora).toBeCloseTo(72, 1);
+    expect(c2.cuello).toBe('atencion');
+  });
+  it('1 persona: la freidora a medias es el cuello', () => {
+    const c1 = capacidadHora(equipoPorDefecto(1));
+    expect(c1.freidoraHora).toBeCloseTo(42.1, 1);
+    expect(c1.cuello).toBe('freidora');
+  });
+  it('3 y 4 personas', () => {
+    expect(capacidadHora(equipoPorDefecto(3)).totalHora).toBeCloseTo(84.2, 1);
+    expect(capacidadHora(equipoPorDefecto(4)).atencionHora).toBeCloseTo(150, 0);
+  });
+  it('aprendizaje ×1,5 en todos los tiempos', () => {
+    expect(capacidadHora(equipoPorDefecto(2), { aprendizaje: true }).totalHora).toBeCloseTo(48, 1);
+  });
+  it('sin nadie que fría la capacidad es 0', () => {
+    const c = capacidadHora([['cobrar', 'emplatar']]);
+    expect(c.freidoraHora).toBe(0);
+    expect(c.totalHora).toBe(0);
+    expect(c.cuello).toBe('freidora');
+  });
+});
+
+describe('validarEquipo', () => {
+  it('acepta los equipos por defecto', () => {
+    for (const n of [1, 2, 3, 4] as const) expect(validarEquipo(equipoPorDefecto(n))).toBeNull();
+  });
+  it('la 4.ª persona solo puede hacer apoyo', () => {
+    expect(validarEquipo([['freir'], ['cobrar'], ['emplatar'], ['cobrar']])).toMatch(/fuera/);
+  });
+  it('alguien tiene que freír', () => {
+    expect(validarEquipo([['cobrar', 'emplatar']])).toMatch(/freír/);
+  });
+});

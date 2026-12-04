@@ -1,0 +1,72 @@
+import { describe, expect, it } from 'vitest';
+import { DATOS } from '../../src/datos/datos';
+import type { EscenarioId } from '../../src/datos/tipos';
+import { equipoPorDefecto } from '../../src/sim/capacidad';
+import { crearSimulacion, simularDia } from '../../src/sim/motor';
+
+const esc = (id: EscenarioId) => DATOS.escenarios.find((e) => e.id === id)!;
+
+describe('simularDia', () => {
+  it('día normal con 2 personas: vende las 150 sin perder ninguna', () => {
+    const n = simularDia(esc('normal'), equipoPorDefecto(2));
+    expect(n.vendidas).toBe(150);
+    expect(n.perdidas).toBe(0);
+    expect(n.margen).toBeLessThan(150 * 2.129);
+    expect(n.margen).toBeGreaterThan(150 * 1.547);
+    expect(simularDia(esc('normal'), equipoPorDefecto(2))).toEqual(n);
+  });
+  it('mucha afluencia: se forma cola y se pierden ventas', () => {
+    const m = simularDia(esc('mucha-afluencia'), equipoPorDefecto(2));
+    expect(m.perdidas).toBeGreaterThan(0);
+    expect(m.vendidas + m.perdidas).toBe(220);
+    expect(m.colaMax).toBeGreaterThanOrEqual(10);
+  });
+  it('día muy flojo vende las 30', () => {
+    expect(simularDia(esc('muy-flojo'), equipoPorDefecto(2)).vendidas).toBe(30);
+  });
+  it('lanzamiento: regala churros sin contar como ventas', () => {
+    const lz = simularDia(esc('lanzamiento'), equipoPorDefecto(2));
+    expect(lz.regalados).toBeGreaterThan(0);
+    expect(lz.regalados).toBeLessThanOrEqual(150);
+    expect(lz.vendidas + lz.perdidas).toBe(200);
+  });
+  it('lluvia: el coste extra por venta reduce el margen', () => {
+    const ll = simularDia(esc('lluvia'), equipoPorDefecto(2));
+    expect(ll.margen / ll.vendidas).toBeLessThan(1.85);
+  });
+  it('vendidas + perdidas = racionesDia en todos los escenarios', () => {
+    for (const e of DATOS.escenarios) {
+      const r = simularDia(e, equipoPorDefecto(2));
+      expect(r.vendidas + r.perdidas).toBe(e.racionesDia.valor);
+      expect(r.cola).toEqual([]);
+      expect(r.atendiendo).toBeNull();
+    }
+  });
+});
+
+describe('crearSimulacion', () => {
+  it('avanza por pasos y no retrocede', () => {
+    const s = crearSimulacion(esc('normal'), equipoPorDefecto(2));
+    expect(s.esperadas).toBe(150);
+    expect(s.capacidad.totalHora).toBeCloseTo(72, 1);
+    const ev = s.avanzar(495);
+    expect(ev.some((e) => e.tipo === 'llega')).toBe(true);
+    expect(s.estado().minuto).toBe(495);
+    expect(s.avanzar(490)).toEqual([]);
+    expect(s.estado().minuto).toBe(495);
+  });
+  it('los eventos salen en orden de minuto y avanzar a trozos da lo mismo que de golpe', () => {
+    const a = crearSimulacion(esc('mucha-afluencia'), equipoPorDefecto(2));
+    const ev: number[] = [];
+    for (let m = 450; m <= 1170; m += 7) ev.push(...a.avanzar(m).map((e) => e.minuto));
+    ev.push(...a.avanzar(1170).map((e) => e.minuto));
+    for (let i = 1; i < ev.length; i++) expect(ev[i]).toBeGreaterThanOrEqual(ev[i - 1]);
+    expect(a.estado()).toEqual(simularDia(esc('mucha-afluencia'), equipoPorDefecto(2)));
+  });
+  it('el estado devuelto es una copia', () => {
+    const s = crearSimulacion(esc('normal'), equipoPorDefecto(2));
+    s.avanzar(490);
+    s.estado().cola.push(999);
+    expect(s.estado().cola).not.toContain(999);
+  });
+});
