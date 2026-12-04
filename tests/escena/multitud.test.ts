@@ -35,6 +35,19 @@ describe('Multitud', () => {
     expect(st().eventos.length).toBeGreaterThan(100);
   });
 
+  it('un salto corto hacia delante no recrea a quien ya compró o se fue', () => {
+    const m = new Multitud();
+    st().setEscenario('mucha-afluencia');
+    st().saltarA(8 * 60);
+    m.procesar(st());
+    st().saltarA(8 * 60 + 8);
+    m.procesar(st());
+    const ev = st().eventos;
+    expect(ev.some((e) => e.tipo === 'atendido')).toBe(true);
+    const vivos = new Set([...st().snapshot.cola, st().snapshot.atendiendo]);
+    for (const a of clientes(m)) expect(vivos.has(a.id)).toBe(true);
+  });
+
   it('un salto atrás reconstruye la cola desde la instantánea', () => {
     const m = new Multitud();
     correr(m, 8);

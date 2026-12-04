@@ -25,6 +25,8 @@ const FACTOR: Record<number, number> = { 0: 0, 1: 1.3, 5: 2.2, 20: 3.2 };
 const T_LLEGADA: Record<number, number> = { 0: 6, 1: 6, 5: 2.5, 20: 1 };
 /** Eventos más antiguos que esto (minutos simulados) se resuelven sin animación. */
 const RETRASO_MAX = 10;
+/** Minutos simulados por encima de los cuales un lote de eventos viene de un salto y no de un tick. */
+const SALTO_TICK = 5.5;
 /** Bordes por los que se sale desde cada banco (índices de BORDES). */
 const SALIDA_BANCO = [[2, 0], [4, 1], [3, 0], [1, 1]];
 
@@ -80,6 +82,9 @@ interface Agente {
   cono: boolean;
   servido: boolean;
   abandona: boolean;
+  /** desplazamiento del punto de recogida junto a la ventanilla */
+  rx: number;
+  rz: number;
 }
 
 interface Humo { activo: boolean; x: number; y: number; z: number; t: number }
@@ -90,10 +95,16 @@ const nuevoAgente = (): Agente => ({
   alAcabar: FIN_QUITAR, fase: ANDAR, t: 0, hasta: 0, asiento: -1, borde: 0, lado: 1,
   vel: 1, paso: 0, andando: false, aparecer: 1, escala: 1,
   ropa: new THREE.Color(), piel: new THREE.Color(), extra: new THREE.Color(),
-  mochila: false, paraguas: false, cono: false, servido: false, abandona: false,
+  mochila: false, paraguas: false, cono: false, servido: false, abandona: false, rx: 0, rz: 0,
 });
 
-const hash = (n: number) => mulberry32(Math.floor(n * 2246822519) + 3266489917)();
+/** Número en [0, 1) a partir de `n` (primer valor de mulberry32, sin crear cierres: se usa en cada fotograma). */
+const hash = (n: number) => {
+  let t = (Math.floor(n * 2246822519) + 3266489917 + 0x6d2b79f5) >>> 0;
+  t = Math.imul(t ^ (t >>> 15), t | 1);
+  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
 const girarHacia = (a: Agente, objetivo: number, k: number) => {
   const d = objetivo - a.giro;
   a.giro += Math.atan2(Math.sin(d), Math.cos(d)) * Math.min(1, k);
@@ -204,8 +215,8 @@ export class Multitud {
       this.prepararSalida(a);
     }
     // cada uno recoge en un punto algo distinto para que no se amontonen
-    this.xz.x = PUNTOS.ventanilla.x + a.lado * (0.55 + hash(a.id + 0.1) * 0.5);
-    this.xz.z = PUNTOS.ventanilla.z + hash(a.id + 0.2) * 0.45;
+    this.xz.x = PUNTOS.ventanilla.x + a.rx;
+    this.xz.z = PUNTOS.ventanilla.z + a.rz;
     return this.xz;
   }
 
@@ -226,6 +237,8 @@ export class Multitud {
     }
     a.borde = Math.floor(hash(a.id + 0.5) * BORDES.length);
     a.lado = a.asiento >= 0 ? (ASIENTOS[a.asiento].x < 0 ? -1 : 1) : (a.borde === 1 || a.borde === 4 ? 1 : -1);
+    a.rx = a.lado * (0.55 + hash(a.id + 0.1) * 0.5);
+    a.rz = hash(a.id + 0.2) * 0.45;
   }
 
   nuevoCliente(id: number, s: EstadoSim, animar: boolean) {
@@ -282,6 +295,8 @@ export class Multitud {
       this.reset(escCambia);
       this.eventos = st.eventos; // la repetición desde las 7:30 no se anima
     }
+    // Un lote que abarca más minutos de los que da un tick normal (×20 · 0,25 s = 5 min) es un salto.
+    const salto = this.minuto >= 0 && st.minuto - this.minuto > SALTO_TICK;
     if (escCambia) this.esc = DATOS.escenarios.find((e) => e.id === st.escenarioId) ?? DATOS.escenarios[0];
     this.minuto = st.minuto;
     this.escId = st.escenarioId;
@@ -304,7 +319,11 @@ export class Multitud {
           }
           continue;
         }
-        if (ev.tipo === 'llega') this.nuevoCliente(ev.id, s, true);
+        if (ev.tipo === 'llega') {
+          // En un salto, quien ya no está en la cola ni en la ventanilla ya compró o se fue: no se recrea.
+          if (salto && s.atendiendo !== ev.id && s.cola.indexOf(ev.id) < 0) continue;
+          this.nuevoCliente(ev.id, s, true);
+        }
         else if (ev.tipo === 'abandona') {
           const a = this.clientes.get(ev.id);
           if (!a) continue;
