@@ -1,0 +1,230 @@
+import type { Competidor, Dato, EscenarioDef, Fuente } from './tipos';
+import type { EscenarioId } from './tipos';
+
+const d = (valor: number, fuente: Fuente, nota?: string): Dato => (nota ? { valor, fuente, nota } : { valor, fuente });
+
+const OSM = 'OpenStreetMap, 4/12/2026';
+const pendiente: Dato<string> = { valor: 'pendiente', fuente: 'por-verificar', nota: 'precio por recoger en campo' };
+
+function comp(nombre: string, tipo: Competidor['tipo'], categoria: string, lat: number, lon: number, vende: string): Competidor {
+  return { nombre, tipo, categoria, lat, lon, vende, precio: pendiente };
+}
+
+const directa = (n: string, lat: number, lon: number, cat = 'Cafetería') =>
+  comp(n, 'directa', cat, lat, lon, 'Algo dulce para desayunar o merendar');
+const indirecta = (n: string, lat: number, lon: number, cat: string) =>
+  comp(n, 'indirecta', cat, lat, lon, 'Alternativa de picoteo');
+
+const escenarios: EscenarioDef[] = [
+  {
+    id: 'normal', nombre: 'Día normal', racionesDia: d(150, 'proyecto', 'Informe §8'),
+    razon: 'Objetivo del plan.', clima: 'sol', transeuntesHora: 120, regalos: 0, extraCosteVenta: 0, semilla: 1,
+  },
+  {
+    id: 'muy-flojo', nombre: 'Día muy flojo', racionesDia: d(30, 'supuesto'),
+    razon: 'Por debajo del equilibrio (39): el negocio pierde ≈370 €/mes si todo el mes fuera así. Un inversor necesita ver también el escenario malo.',
+    clima: 'sol', transeuntesHora: 50, regalos: 0, extraCosteVenta: 0, semilla: 2,
+  },
+  {
+    id: 'poca-gente', nombre: 'Poca gente', racionesDia: d(50, 'supuesto'),
+    razon: 'Algo por encima del equilibrio: el peor caso que aún da beneficio.',
+    clima: 'sol', transeuntesHora: 70, regalos: 0, extraCosteVenta: 0, semilla: 3,
+  },
+  {
+    id: 'mucha-afluencia', nombre: 'Mucha afluencia', racionesDia: d(220, 'supuesto'),
+    razon: 'Eventos o bienvenida de septiembre; limitado por la capacidad.',
+    clima: 'sol', transeuntesHora: 200, regalos: 0, extraCosteVenta: 0, semilla: 4,
+  },
+  {
+    id: 'lluvia', nombre: 'Lluvia', racionesDia: d(90, 'supuesto'),
+    razon: 'Pasa menos gente y los bancos están mojados; toldo y oferta de "día de lluvia".',
+    clima: 'lluvia', transeuntesHora: 60, regalos: 0, extraCosteVenta: 0.28, semilla: 5,
+  },
+  {
+    id: 'calor', nombre: 'Calor', racionesDia: d(100, 'supuesto'),
+    razon: 'Menos ganas de frito; lo compensa en parte el churro relleno frío.',
+    clima: 'calor', transeuntesHora: 90, regalos: 0, extraCosteVenta: 0, cartaEspecial: 'temporada', semilla: 6,
+  },
+  {
+    id: 'examenes', nombre: 'Exámenes', racionesDia: d(120, 'supuesto'),
+    razon: 'Menos clases, pero gente estudiando en la facultad; es el valor más incierto.',
+    clima: 'sol', transeuntesHora: 100, regalos: 0, extraCosteVenta: 0, cartaEspecial: 'kit-examenes', semilla: 7,
+  },
+  {
+    id: 'lanzamiento', nombre: 'Lanzamiento', racionesDia: d(200, 'supuesto', 'más 150 churros gratis'),
+    razon: 'Campaña de "churro gratis por seguirnos"; los churros regalados cuestan solo food cost + envase.',
+    clima: 'sol', transeuntesHora: 180, regalos: 150, extraCosteVenta: 0, semilla: 8,
+  },
+];
+
+export const DATOS = {
+  negocio: {
+    diasMes: d(20, 'proyecto'),
+    ticketMedio: d(3.2, 'supuesto', 'incluye el −5 % UB; informe §3'),
+    iva: d(0.1, 'proyecto'),
+    foodCost: d(0.2, 'supuesto', 'Qamarero 20–28 % cafeterías'),
+    envase: d(0.15, 'proyecto'),
+    datafono: d(0.05, 'proyecto'),
+    inversionInversor: d(19000, 'proyecto'),
+    partInversor: d(0.2, 'proyecto'),
+    socios: d(5, 'proyecto'),
+    horasAperturaDia: d(6, 'proyecto'),
+    refMercadoRacionesDia: { valor: '200–400', fuente: 'proyecto', nota: 'El Español; informe §8' } as Dato<string>,
+  },
+  inversion: {
+    partidas: [
+      { nombre: 'Vehículo', dato: d(10585, 'proyecto', 'remolque nuevo 3,5 × 2 × 2 m, Wallapop') },
+      { nombre: 'Maquinaria', dato: d(4056, 'proyecto', 'fogón 640 € y dosificadora 597 € de un TFG de la Univ. de Zaragoza 2017; freidora sin gluten 640 € supuesto; generador Pramac P3000i') },
+      { nombre: 'Stock inicial', dato: d(400, 'proyecto') },
+      { nombre: 'Marca', dato: d(500, 'proyecto') },
+      { nombre: 'Trámites', dato: d(200, 'proyecto') },
+      { nombre: 'Colchón 2 meses', dato: d(3295, 'proyecto') },
+    ],
+  },
+  gastosFijos: {
+    partidas: [
+      { nombre: 'Canon UB', dato: d(400, 'supuesto', 'referencia: licencia de vía pública de un churrero, El Español') },
+      { nombre: 'Autónomos', dato: d(443.2, 'proyecto', '5 × 88,64') },
+      { nombre: 'Seguros', dato: d(83, 'proyecto') },
+      { nombre: 'Butano', dato: d(390, 'supuesto', '1 bombona/día; precio de la bombona 19,50 € (fuente Demócrata)') },
+      { nombre: 'Gasolina del generador', dato: d(211, 'proyecto') },
+      { nombre: 'Gestoría', dato: d(60, 'proyecto') },
+      { nombre: 'Limpieza', dato: d(60, 'proyecto') },
+    ],
+  },
+  carta: {
+    productos: [
+      { id: 'media', nombre: 'Media ración', churros: 3, precio: d(1.4, 'proyecto') },
+      { id: 'racion', nombre: 'Ración', churros: 6, precio: d(2.5, 'proyecto') },
+      { id: 'racion-chocolate', nombre: 'Ración + chocolate', churros: 6, precio: d(3.5, 'proyecto') },
+      { id: 'relleno', nombre: 'Churro relleno', churros: 1, precio: d(1.5, 'proyecto'), nota: 'frío en primavera' },
+      { id: 'pack', nombre: 'Pack', churros: 18, precio: d(6.5, 'proyecto') },
+    ],
+    notaSinGluten: 'Churros sin gluten de freidora exclusiva, al mismo precio.',
+    notaDescuentoUB: '−5 % con el carnet UB.',
+    kitExamenes: {
+      precio: d(4.5, 'supuesto', 'propuesta; por separado 5,00 €; solo en enero y junio'),
+      sueltos: d(5, 'derivado'),
+      contenido: 'Ración + chocolate + churro relleno',
+      meses: 'enero y junio',
+    },
+  },
+  escenarios,
+  curvaHoraria: {
+    horas: [8, 9, 10, 16, 17, 18],
+    valores: [35, 25, 15, 30, 25, 20],
+    fuente: 'supuesto' as Fuente,
+    nota: 'ideal: ajustar a los cambios de clase reales',
+  },
+  oleadas: {
+    minutoInicio: 0,
+    duracionMin: 15,
+    fraccion: 0.6,
+    fuente: 'supuesto' as Fuente,
+    nota: 'cambios de clase; horario real pendiente',
+  },
+  horario: {
+    abre: [[480, 660], [960, 1140]] as [number, number][],
+    diaInicio: 450,
+    diaFin: 1170,
+    fuente: 'proyecto' as Fuente,
+  },
+  descuentoFinal: {
+    pct: 0.2,
+    ventanas: [[630, 660], [1110, 1140]] as [number, number][],
+    fuente: 'proyecto' as Fuente,
+    nota: 'campaña; solo se aplica en la simulación',
+  },
+  lluvia: {
+    costeChocolate: d(0.18, 'derivado', '1,00 € de diferencia en la carta ÷ 1,10 × 20 %'),
+    costeVaso: d(0.1, 'supuesto'),
+  },
+  lanzamiento: {
+    regalos: d(150, 'supuesto', '1 por seguidor nuevo'),
+    costeRegalo: d(0.1, 'supuesto', '0,08 derivado (food cost) + 0,02 supuesto (servilleta)'),
+    ventanas: [[600, 660], [1080, 1140]] as [number, number][],
+  },
+  capacidad: {
+    churrosPorCarga: d(24, 'supuesto', 'pendiente de entrevista'),
+    minPorCarga: d(3, 'supuesto', 'pendiente de entrevista'),
+    churrosPorRacion: d(6, 'supuesto', 'pendiente de entrevista'),
+    segCobrar: d(30, 'supuesto', 'pendiente de entrevista'),
+    segEmplatar: d(20, 'supuesto', 'pendiente de entrevista'),
+    factorApoyo: d(0.8, 'supuesto', 'pendiente de entrevista'),
+    maxDentro: d(3, 'supuesto', 'pendiente de entrevista'),
+    umbralAbandono: d(10, 'supuesto', 'pendiente de entrevista'),
+    factorAprendizaje: d(1.5, 'supuesto', 'pendiente de entrevista'),
+    pctSinGluten: d(0.05, 'supuesto', 'pendiente de entrevista'),
+    segEntregaRegalo: d(10, 'supuesto', 'pendiente de entrevista'),
+  },
+  facultad: {
+    estudiantes: d(6478, 'por-verificar', 'Wikipedia 2026'),
+    ubicacion: { lat: 41.3855, lon: 2.1138 },
+  },
+  competidores: [
+    directa("Cafetería Facultat d'Economia 690", 41.38549, 2.11382),
+    directa('Paul', 41.38699, 2.11253, 'Panadería-cafetería'),
+    directa('Macxi Pa', 41.3872, 2.11305, 'Panadería-cafetería'),
+    directa("Dunkin'", 41.38564, 2.11823, 'Cafetería'),
+    directa('ETSABar', 41.3843, 2.11356, 'Bar de facultad'),
+    directa('Bar de Física i Química', 41.38446, 2.11683, 'Bar de facultad'),
+    directa('Bar de Biologia', 41.38509, 2.11905, 'Bar de facultad'),
+    directa('Bar de la FIB', 41.38942, 2.11324, 'Bar de facultad'),
+    directa('Bar de Farmàcia', 41.38474, 2.1217, 'Bar de facultad'),
+    indirecta('Condis', 41.38647, 2.11339, 'Supermercado'),
+    indirecta('Badul-a-que', 41.38739, 2.11375, 'Tienda'),
+    indirecta('Alimentació Pons', 41.38678, 2.11258, 'Alimentación'),
+    indirecta('Frankfurt Pedralbes', 41.38705, 2.11262, 'Comida rápida'),
+    indirecta('Al Taglio BCN', 41.38719, 2.11297, 'Comida rápida'),
+    indirecta('Honest Food', 41.38727, 2.11332, 'Comida rápida'),
+    indirecta('Heymei', 41.38659, 2.11266, 'Comida rápida'),
+    indirecta('Campus Pedralbes', 41.38653, 2.11269, 'Comida rápida'),
+    indirecta('Vending', 41.38639, 2.11265, 'Máquinas expendedoras'),
+  ] as Competidor[],
+  competenciaFuente: { fuente: 'observado' as Fuente, nota: OSM },
+  riesgos: [
+    { id: 'competidor', riesgo: 'Que otro vendedor de churros se instale en el campus', respuesta: 'Somos especialistas y pedimos exclusividad a la UB.', fuente: 'proyecto' as Fuente },
+    { id: 'colas', riesgo: 'Colas en hora punta', respuesta: 'Una persona fríe y otra cobra, la masa va preparada y se puede pedir por Instagram.', escenario: 'mucha-afluencia' as EscenarioId, fuente: 'proyecto' as Fuente },
+    { id: 'lluvia', riesgo: 'Lluvia', respuesta: 'Toldo y oferta de "día de lluvia".', escenario: 'lluvia' as EscenarioId, fuente: 'proyecto' as Fuente },
+    { id: 'calor', riesgo: 'Calor', respuesta: 'Carta de temporada.', escenario: 'calor' as EscenarioId, fuente: 'proyecto' as Fuente },
+    { id: 'socio', riesgo: 'Que falte un socio', respuesta: 'Turnos y calendario compartido.', fuente: 'proyecto' as Fuente },
+    { id: 'gluten', riesgo: 'Contaminación con gluten', respuesta: 'Freidora y utensilios exclusivos; posible sello de la Associació Celíacs de Catalunya.', fuente: 'proyecto' as Fuente },
+    { id: 'costes', riesgo: 'Que suban el gas o el aceite', respuesta: 'Sliders de butano y food cost en el panel "qué pasaría si…".', fuente: 'supuesto' as Fuente },
+  ] as { id: string; riesgo: string; respuesta: string; escenario?: EscenarioId; fuente: Fuente }[],
+  marketing: {
+    redes: { texto: 'Instagram y TikTok.', fuente: 'proyecto' as Fuente },
+    campanas: [
+      'Churro gratis por seguir la cuenta en el lanzamiento.',
+      'Tarjeta de sellos "Acciones Xurronomía" (10 sellos = "dividendo").',
+      'Kit de exámenes.',
+      '−20 % la última media hora.',
+    ],
+    fueraDeRedes: [
+      'Remolque rotulado y pizarra',
+      'Vasos con QR',
+      'Carteles',
+      'Vales en la bienvenida de septiembre',
+      'Google Maps',
+      'Estudiantes embajadores',
+    ],
+    xrn: {
+      nombre: 'Cotización del día (XRN)',
+      texto: 'No se calcula con las ventas reales (un "▼" rojo es mala publicidad y da información a la competencia), sino con los votos en stories al relleno del día (en la web, votos simulados). Cuando baja aparece "XRN en mínimos: compra en el dip" con −10 % en el relleno del día, así que un día flojo se convierte en una promoción.',
+      fuente: 'proyecto' as Fuente,
+    },
+    indice: {
+      nombre: 'Índice Xurronomía',
+      texto: 'Versión de broma del Índice Big Mac, contada en churros: "con lo que cuesta un café en [competidor], te llevas X churros". Usa solo precios observados con fecha y sin hablar mal de nadie; hasta tenerlos, aparece "pendiente".',
+      fuente: 'proyecto' as Fuente,
+    },
+  },
+  equipo: {
+    nombre: 'Xurronomía',
+    eslogan: 'La mejor inversión entre clase y clase',
+    socios: 5,
+    personasPorTurno: 2,
+    texto: '5 socios, todos con certificado de manipulador. 2 personas por turno según el horario de clases; en exámenes cubre quien no tenga examen. Los socios no tienen sueldo fijo y se reparten el beneficio.',
+    calendario: 'Todo el curso, de septiembre a junio (unos 20 días al mes); en verano, ferias y fiestas mayores. Abierto de 8:00 a 11:00 (desayuno) y de 16:00 a 19:00 (merienda); cerrado a mediodía.',
+    fuente: 'proyecto' as Fuente,
+  },
+};
