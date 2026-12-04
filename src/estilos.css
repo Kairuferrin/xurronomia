@@ -61,3 +61,22 @@ button { font: inherit; cursor: pointer; }
   .pestanas button { flex: 1; background: none; border: 0; color: #ddd; } .pestanas button.activo { color: var(--marca); }
   .seccion { top: var(--barra); left: 0; width: 100%; }
 }
+
+.hotspot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; background: #2e86de; color: #fff; font-size: 18px; line-height: 1; padding: 0;
+  box-shadow: 0 0 0 0 rgba(46, 134, 222, 0.6); animation: pulso 1.8s infinite; touch-action: manipulation; }
+.hotspot.activo { background: var(--oscuro); animation: none; }
+@keyframes pulso { 70% { box-shadow: 0 0 0 12px rgba(46, 134, 222, 0); } 100% { box-shadow: 0 0 0 0 rgba(46, 134, 222, 0); } }
+@media (prefers-reduced-motion: reduce) { .hotspot { animation: none; } }
+
+.ficha-obj { position: absolute; z-index: 18; background: var(--panel); border-radius: 12px; padding: 12px 14px; font-size: 12px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25); width: 300px; max-height: 70vh; overflow-y: auto;
+  left: clamp(8px, calc(var(--fx, 50%) + 22px), calc(100% - 308px)); top: clamp(52px, calc(var(--fy, 50%) - 40px), calc(100% - 200px)); }
+.ficha-obj header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.ficha-obj h3 { margin: 0; font-size: 14px; }
+.ficha-obj header button { background: none; border: 0; font-size: 20px; line-height: 1; padding: 4px 8px; }
+.ficha-obj dl { margin: 0; } .ficha-fila { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; border-bottom: 1px solid #eee; }
+.ficha-fila dt { color: var(--suave); } .ficha-fila dd { margin: 0; text-align: right; } .ficha-fila small { display: block; color: var(--suave); }
+.ficha-texto { margin: 8px 0 0; color: var(--suave); line-height: 1.4; }
+@media (max-width: 767px) {
+  .ficha-obj { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 55vh; border-radius: 14px 14px 0 0; z-index: 25; }
+}

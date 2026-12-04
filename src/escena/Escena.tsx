@@ -4,6 +4,7 @@ import { useLayoutEffect } from 'react';
 import { PerspectiveCamera } from 'three';
 import { Clima } from './Clima';
 import { Edificios } from './Edificios';
+import { Hotspots } from './Hotspots';
 import { MarketingEscena } from './MarketingEscena';
 import { Personas } from './Personas';
 import { Plaza } from './Plaza';
@@ -51,6 +52,7 @@ export default function Escena() {
       <Remolque />
       <Personas />
       <MarketingEscena />
+      <Hotspots />
       <OrbitControls
         makeDefault
         regress

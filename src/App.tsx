@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import * as webgl from './escena/webgl';
 import { useXurro, xurro, type SeccionId } from './estado/store';
+import { Ficha } from './ui/Ficha';
 import { BarraSuperior } from './ui/BarraSuperior';
 import { PanelDirecto } from './ui/PanelDirecto';
 import { PanelEscenario } from './ui/PanelEscenario';
@@ -53,6 +54,7 @@ export default function App() {
         <button type="button" aria-pressed={cajon === 'escenario'} className={cajon === 'escenario' ? 'activo' : ''} onClick={() => alternar('escenario')}>Escenario</button>
         <button type="button" aria-pressed={cajon === 'directo'} className={cajon === 'directo' ? 'activo' : ''} onClick={() => alternar('directo')}>En directo</button>
       </nav>
+      <Ficha />
       {finDia && <ResumenDia />}
       {TITULOS.map(([id, t]) => <Seccion key={id} id={id} titulo={t}>{id === 'numeros' && <Numeros />}</Seccion>)}
     </div>
