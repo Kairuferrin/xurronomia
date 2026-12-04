@@ -2,7 +2,9 @@ import { AdaptiveDpr, OrbitControls } from '@react-three/drei';
 import { Canvas, useThree } from '@react-three/fiber';
 import { useLayoutEffect } from 'react';
 import { PerspectiveCamera } from 'three';
+import { Clima } from './Clima';
 import { Edificios } from './Edificios';
+import { MarketingEscena } from './MarketingEscena';
 import { Personas } from './Personas';
 import { Plaza } from './Plaza';
 import { Remolque } from './Remolque';
@@ -42,11 +44,13 @@ export default function Escena() {
       <color attach="background" args={['#e9e1d2']} />
       <fog attach="fog" args={['#e9e1d2', 70, 160]} />
       <CamaraInicial />
+      <Clima />
       <Sol />
       <Plaza />
       <Edificios />
       <Remolque />
       <Personas />
+      <MarketingEscena />
       <OrbitControls
         makeDefault
         regress

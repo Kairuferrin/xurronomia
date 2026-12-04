@@ -117,3 +117,10 @@ export function useTextura<T extends THREE.Texture>(crear: () => T): T {
   useEffect(() => () => t.dispose(), [t]);
   return t;
 }
+
+/** Como `useTextura`, pero la rehace (y libera la anterior) cuando cambia `clave`. */
+export function useTexturaClave<T extends THREE.Texture>(crear: () => T, clave: string): T {
+  const t = useMemo(crear, [clave]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => t.dispose(), [t]);
+  return t;
+}

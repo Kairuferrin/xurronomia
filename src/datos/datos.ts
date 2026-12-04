@@ -210,6 +210,7 @@ export const DATOS = {
     ],
     xrn: {
       nombre: 'Cotización del día (XRN)',
+      dip: d(0.1, 'supuesto', 'descuento en el relleno del día cuando XRN baja; el informe dice −10 %'),
       texto: 'No se calcula con las ventas reales (un "▼" rojo es mala publicidad y da información a la competencia), sino con los votos en stories al relleno del día (en la web, votos simulados). Cuando baja aparece "XRN en mínimos: compra en el dip" con −10 % en el relleno del día, así que un día flojo se convierte en una promoción.',
       fuente: 'proyecto' as Fuente,
     },

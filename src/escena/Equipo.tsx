@@ -1,7 +1,9 @@
 import { DATOS } from '../datos/datos';
 import { fmtEur } from '../formato';
 import { ENCIMERA, PUNTOS, SUELO_INTERIOR } from './puntos';
-import { FUENTE, rotulo, useTextura } from './rotulos';
+import { useXurro } from '../estado/store';
+import { mensajePizarra, textoXrn, xrn } from './marketingLogica';
+import { FUENTE, rotulo, useTextura, useTexturaClave } from './rotulos';
 
 const ACERO = '#b4b8bb';
 const ACEITE = '#c9922e';
@@ -91,16 +93,22 @@ export function Caja() {
 
 /** Pizarra de caballete delante del remolque, con la carta y los precios de DATOS. */
 export function Pizarra() {
-  const tex = useTextura(() => {
+  const escenarioId = useXurro((s) => s.escenarioId);
+  // Solo cambia al cruzar una hora simulada, no en cada fotograma.
+  const hora = useXurro((s) => Math.floor(s.minuto / 60));
+  const tex = useTexturaClave(() => {
     const lineas = DATOS.carta.productos.slice(0, 4).map((p) => ({
-      texto: `${p.nombre}  ${fmtEur(p.precio.valor, 2)}`, tam: 0.075, peso: 600, fuente: FUENTE,
+      texto: `${p.nombre}  ${fmtEur(p.precio.valor, 2)}`, tam: 0.068, peso: 600, fuente: FUENTE,
     }));
+    const cot = xrn(escenarioId, hora);
     return rotulo([
-      { texto: 'XURROS', tam: 0.14, peso: 900, color: '#f6d77a' },
+      { texto: 'XURROS', tam: 0.13, peso: 900, color: '#f6d77a' },
       ...lineas,
-      { texto: 'sin gluten, mismo precio', tam: 0.06, peso: 500, color: '#9fe0b4' },
+      { texto: 'sin gluten, mismo precio', tam: 0.055, peso: 500, color: '#9fe0b4' },
+      ...mensajePizarra(escenarioId).map((texto) => ({ texto, tam: 0.062, peso: 800, color: '#ffd1c2' })),
+      ...textoXrn(cot).map((texto) => ({ texto, tam: 0.055, peso: 700, color: cot.baja ? '#ff9b8a' : '#9fe0b4' })),
     ], { ancho: 512, alto: 768, fondo: '#2f3a33', borde: '#8a5a35', color: '#f4efe4' });
-  });
+  }, `${escenarioId}|${hora}`);
   const p = PUNTOS.pizarra;
   return (
     <group position={[p.x, 0, p.z]} rotation={[0, -0.45, 0]}>

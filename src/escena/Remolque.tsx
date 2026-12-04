@@ -2,6 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import * as THREE from 'three';
 import { estaAbierto, useXurro } from '../estado/store';
+import { ambiente } from './Clima';
 import { Bombona, Caja, Freidoras, Generador, Pizarra } from './Equipo';
 import { BASE, E, L, TOP, VX, VY0, VY1, W } from './puntos';
 import { lamas, rayas, rotulo, useTextura } from './rotulos';
@@ -94,25 +95,56 @@ function Chasis() {
   );
 }
 
+/** Toldo: con lluvia se extiende 1 m (animado, sin saltos). */
 function Toldo() {
   const tex = useTextura(() => rayas(['#c0392b', '#fbf7f0'], 14));
-  const ang = 0.35;
-  const largo = 0.72;
+  const lona = useRef<THREE.Mesh>(null);
+  const faldon = useRef<THREE.Mesh>(null);
+  const postes = useRef<THREE.Group>(null);
+  const ultimo = useRef(-1);
+  const LARGO = 0.72;
+  const EXTRA = 1;
   const y0 = TOP - 0.04;
-  const zc = W / 2 + (largo / 2) * Math.cos(ang);
-  const yc = y0 - (largo / 2) * Math.sin(ang);
-  const zFin = W / 2 + largo * Math.cos(ang);
-  const yFin = y0 - largo * Math.sin(ang);
+  useFrame(() => {
+    const k = ambiente.lluvia;
+    if (k === ultimo.current) return;
+    ultimo.current = k;
+    const largo = LARGO + EXTRA * k;
+    const ang = 0.35 - 0.1 * k; // al alargarse se inclina menos para no bajar demasiado
+    const lm = lona.current;
+    if (lm) {
+      lm.scale.z = largo;
+      lm.rotation.x = ang;
+      lm.position.set(0, y0 - (largo / 2) * Math.sin(ang), W / 2 + (largo / 2) * Math.cos(ang));
+    }
+    const fm = faldon.current;
+    if (fm) fm.position.set(0, y0 - largo * Math.sin(ang) - 0.07, W / 2 + largo * Math.cos(ang));
+    const pg = postes.current;
+    if (pg) {
+      pg.visible = k > 0.02;
+      pg.position.z = W / 2 + largo * Math.cos(ang) - 0.05;
+      pg.scale.y = Math.max(0.01, k);
+    }
+  });
   return (
     <group>
-      <mesh position={[0, yc, zc]} rotation={[ang, 0, 0]} castShadow receiveShadow>
-        <boxGeometry args={[3, 0.03, largo]} />
+      <mesh ref={lona} position={[0, 0, W / 2]} castShadow receiveShadow>
+        <boxGeometry args={[3, 0.03, 1]} />
         <meshStandardMaterial map={tex} />
       </mesh>
-      <mesh position={[0, yFin - 0.07, zFin]} castShadow>
+      <mesh ref={faldon} castShadow>
         <boxGeometry args={[3, 0.14, 0.02]} />
         <meshStandardMaterial map={tex} />
       </mesh>
+      {/* postes que aparecen al extender el toldo */}
+      <group ref={postes} visible={false}>
+        {[-1.45, 1.45].map((x) => (
+          <mesh key={x} position={[x, 0.9, 0]} castShadow>
+            <boxGeometry args={[0.05, 1.8, 0.05]} />
+            <meshStandardMaterial color="#8d8a85" />
+          </mesh>
+        ))}
+      </group>
     </group>
   );
 }

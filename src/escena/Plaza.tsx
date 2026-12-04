@@ -1,4 +1,6 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
+import type { Group } from 'three';
+import { useSueloMojado } from './Clima';
 import { BANCOS } from './puntos';
 import { baldosas, useTextura } from './rotulos';
 
@@ -80,8 +82,10 @@ export function Plaza() {
     t.repeat.set(30, 20);
     return t;
   });
+  const ref = useRef<Group>(null);
+  useSueloMojado(ref);
   return (
-    <group>
+    <group ref={ref}>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
         <planeGeometry args={[240, 240]} />
         <meshStandardMaterial color={ENTORNO} />
