@@ -1,14 +1,55 @@
-import { Canvas } from '@react-three/fiber';
+import { AdaptiveDpr, OrbitControls } from '@react-three/drei';
+import { Canvas, useThree } from '@react-three/fiber';
+import { useLayoutEffect } from 'react';
+import { PerspectiveCamera } from 'three';
+import { Edificios } from './Edificios';
+import { Plaza } from './Plaza';
+import { Remolque } from './Remolque';
+import { Sol } from './Sol';
+
+/** Encuadre inicial según la forma de la pantalla: en horizontal caben los dos edificios. */
+function CamaraInicial() {
+  const camera = useThree((s) => s.camera);
+  useLayoutEffect(() => {
+    const { innerWidth: w, innerHeight: h } = window;
+    if (w / h >= 1.2) {
+      camera.position.set(2, 10, 25);
+      if (camera instanceof PerspectiveCamera) {
+        camera.fov = 50;
+        camera.updateProjectionMatrix();
+      }
+    } else camera.position.set(8, 5.2, 16);
+    camera.lookAt(0, 1.2, 0);
+  }, [camera]);
+  return null;
+}
 
 export default function Escena() {
   return (
-    <Canvas className="escena" camera={{ position: [6, 5, 8], fov: 45 }}>
-      <ambientLight intensity={0.8} />
-      <directionalLight position={[5, 8, 4]} intensity={1.2} />
-      <mesh rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[40, 40]} />
-        <meshStandardMaterial color="#c9c3b6" />
-      </mesh>
+    <Canvas
+      className="escena"
+      shadows
+      dpr={[1, 2]}
+      performance={{ min: 0.5 }}
+      camera={{ position: [12, 7.5, 21], fov: 42, near: 0.1, far: 1200 }}
+    >
+      <color attach="background" args={['#e9e1d2']} />
+      <fog attach="fog" args={['#e9e1d2', 70, 160]} />
+      <CamaraInicial />
+      <Sol />
+      <Plaza />
+      <Edificios />
+      <Remolque />
+      <OrbitControls
+        makeDefault
+        regress
+        target={[0, 1.2, 0]}
+        enableDamping
+        minDistance={6}
+        maxDistance={45}
+        maxPolarAngle={Math.PI / 2 - 0.12}
+      />
+      <AdaptiveDpr pixelated />
     </Canvas>
   );
 }
