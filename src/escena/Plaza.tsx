@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { BANCOS } from './puntos';
 import { baldosas, useTextura } from './rotulos';
 
 const SUELO = '#c9c3b6';
@@ -12,9 +13,6 @@ const TRONCO = '#6b4a30';
 
 const ARBOLES: [number, number, number][] = [
   [-13, -14, 1.1], [-3, -16, 0.9], [7, -15, 1.05], [14, -11, 0.95], [-15, 12, 1], [16, -2, 1.15],
-];
-const BANCOS: [number, number, number][] = [
-  [-6.5, 9, Math.PI], [6.5, 9, Math.PI], [-10, -6, Math.PI / 2], [10, -6, -Math.PI / 2],
 ];
 
 function Arbol({ x, z, s, i }: { x: number; z: number; s: number; i: number }) {

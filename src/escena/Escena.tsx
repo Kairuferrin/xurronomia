@@ -3,6 +3,7 @@ import { Canvas, useThree } from '@react-three/fiber';
 import { useLayoutEffect } from 'react';
 import { PerspectiveCamera } from 'three';
 import { Edificios } from './Edificios';
+import { Personas } from './Personas';
 import { Plaza } from './Plaza';
 import { Remolque } from './Remolque';
 import { Sol } from './Sol';
@@ -40,6 +41,7 @@ export default function Escena() {
       <Plaza />
       <Edificios />
       <Remolque />
+      <Personas />
       <OrbitControls
         makeDefault
         regress

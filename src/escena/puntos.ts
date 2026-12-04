@@ -33,3 +33,8 @@ export const PUNTOS = {
     new THREE.Vector3(2.6, 0, 2.3),
   ],
 };
+
+/** Bancos de la plaza: [x, z, giro]. El asiento mira hacia +Z local. */
+export const BANCOS: [number, number, number][] = [
+  [-6.5, 9, Math.PI], [6.5, 9, Math.PI], [-10, -6, Math.PI / 2], [10, -6, -Math.PI / 2],
+];
