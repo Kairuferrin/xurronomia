@@ -44,6 +44,7 @@ export function crearSimulacion(esc: EscenarioDef, equipo: Equipo, opts: { apren
   const umbral = DATOS.capacidad.umbralAbandono.valor;
   const ticket = DATOS.negocio.ticketMedio.valor;
   const { pct, ventanas } = DATOS.descuentoFinal;
+  const factorRegalo = DATOS.capacidad.factorServicioRegalo.valor;
   const costeRegalo = DATOS.lanzamiento.costeRegalo.valor;
   const fin = DATOS.horario.diaFin;
 
@@ -59,7 +60,7 @@ export function crearSimulacion(esc: EscenarioDef, equipo: Equipo, opts: { apren
     const id = st.cola.shift()!;
     const l = porId.get(id)!;
     st.atendiendo = id;
-    finServicio = m + (l.tipo === 'regalo' ? servicio / 3 : servicio);
+    finServicio = m + (l.tipo === 'regalo' ? servicio * factorRegalo : servicio);
     ev.push({ tipo: 'empieza', id, minuto: m, regalo: l.tipo === 'regalo' });
   }
 
@@ -108,6 +109,8 @@ export function crearSimulacion(esc: EscenarioDef, equipo: Equipo, opts: { apren
         else if (tLlegada <= hasta) llegar(llegadas[siguiente++], ev);
         else break;
       }
+      // Al cierre ya no llega nadie, pero se atiende a quien queda (eventos con minuto > diaFin).
+      if (hasta >= fin) while (finServicio < Infinity) terminar(finServicio, ev);
       st.minuto = hasta;
       return ev;
     },

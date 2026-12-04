@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DATOS } from '../../src/datos/datos';
 import { capacidadHora, equipoPorDefecto, validarEquipo } from '../../src/sim/capacidad';
 
 describe('equipoPorDefecto', () => {
@@ -35,6 +36,15 @@ describe('capacidadHora', () => {
     expect(c.freidoraHora).toBe(0);
     expect(c.totalHora).toBe(0);
     expect(c.cuello).toBe('freidora');
+  });
+});
+
+describe('factores de DATOS.capacidad', () => {
+  it('regalo y freír con otro puesto son supuestos documentados', () => {
+    expect(DATOS.capacidad.factorServicioRegalo.valor).toBeCloseTo(1 / 3, 10);
+    expect(DATOS.capacidad.factorFreirMultitarea.valor).toBe(0.5);
+    expect(DATOS.capacidad.factorServicioRegalo.fuente).toBe('supuesto');
+    expect(DATOS.capacidad.factorFreirMultitarea.fuente).toBe('supuesto');
   });
 });
 

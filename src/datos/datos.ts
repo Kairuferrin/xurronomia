@@ -155,6 +155,8 @@ export const DATOS = {
     factorAprendizaje: d(1.5, 'supuesto', 'pendiente de entrevista'),
     pctSinGluten: d(0.05, 'supuesto', 'pendiente de entrevista'),
     segEntregaRegalo: d(10, 'supuesto', 'pendiente de entrevista'),
+    factorServicioRegalo: d(1 / 3, 'supuesto', 'un regalo se atiende en un tercio del tiempo de una venta: no hay cobro'),
+    factorFreirMultitarea: d(0.5, 'supuesto', 'quien fríe y además cobra o emplata solo atiende la freidora la mitad del tiempo'),
   },
   facultad: {
     estudiantes: d(6478, 'por-verificar', 'Wikipedia 2026'),

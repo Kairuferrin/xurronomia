@@ -34,12 +34,39 @@ describe('simularDia', () => {
     const ll = simularDia(esc('lluvia'), equipoPorDefecto(2));
     expect(ll.margen / ll.vendidas).toBeLessThan(1.85);
   });
-  it('vendidas + perdidas = racionesDia en todos los escenarios', () => {
-    for (const e of DATOS.escenarios) {
-      const r = simularDia(e, equipoPorDefecto(2));
-      expect(r.vendidas + r.perdidas).toBe(e.racionesDia.valor);
+  it('vendidas + perdidas = racionesDia en todos los escenarios y equipos', () => {
+    for (const n of [1, 2, 3, 4] as const)
+      for (const e of DATOS.escenarios) {
+        const r = simularDia(e, equipoPorDefecto(n));
+        expect(r.vendidas + r.perdidas).toBe(e.racionesDia.valor);
+        expect(r.cola).toEqual([]);
+        expect(r.atendiendo).toBeNull();
+        expect(r.minuto).toBe(DATOS.horario.diaFin);
+      }
+  });
+  it('tras el cierre se sigue atendiendo la cola hasta vaciarla', () => {
+    const r = simularDia(esc('mucha-afluencia'), equipoPorDefecto(1));
+    expect(r.vendidas + r.perdidas).toBe(220);
+    expect(r.cola).toEqual([]);
+    expect(r.atendiendo).toBeNull();
+  });
+  it('si a las 19:30 aún queda cola, se atiende pasado el cierre (minuto se queda en 1170)', () => {
+    // Con los datos actuales la cola siempre se vacía antes de 1170; subimos el umbral para forzarlo.
+    const umbral = DATOS.capacidad.umbralAbandono;
+    const antes = umbral.valor;
+    umbral.valor = 1000;
+    try {
+      const s = crearSimulacion(esc('mucha-afluencia'), equipoPorDefecto(1), { aprendizaje: true });
+      const ev = s.avanzar(2000);
+      const r = s.estado();
+      expect(ev.some((e) => e.tipo === 'atendido' && e.minuto > DATOS.horario.diaFin)).toBe(true);
+      expect(r.vendidas + r.perdidas).toBe(220);
       expect(r.cola).toEqual([]);
       expect(r.atendiendo).toBeNull();
+      expect(r.minuto).toBe(DATOS.horario.diaFin);
+      expect(s.avanzar(3000)).toEqual([]);
+    } finally {
+      umbral.valor = antes;
     }
   });
 });

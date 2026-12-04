@@ -53,7 +53,7 @@ export function capacidadHora(e: Equipo, opts: { aprendizaje?: boolean } = {}): 
   if (quienFrie) {
     const minCarga = C.minPorCarga.valor * fa;
     freidoraHora = ((C.churrosPorCarga.valor / minCarga) * 60) / C.churrosPorRacion.valor / (1 - C.pctSinGluten.valor);
-    if (quienFrie.some((x) => x !== 'freir' && x !== 'apoyo')) freidoraHora *= 0.5;
+    if (quienFrie.some((x) => x !== 'freir' && x !== 'apoyo')) freidoraHora *= C.factorFreirMultitarea.valor;
   }
 
   const apoyo = e.some((p) => p.includes('apoyo')) ? C.factorApoyo.valor : 1;
