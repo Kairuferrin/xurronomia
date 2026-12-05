@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { Multitud } from '../../src/escena/Personas';
 import { useXurro } from '../../src/estado/store';
+import { PUNTOS } from '../../src/escena/puntos';
 
 const st = () => useXurro.getState();
 const clientes = (m: Multitud) => m.agentes.filter((a) => a.activo && a.tipo === 0);
@@ -90,4 +91,50 @@ describe('Multitud', () => {
     correr(m, 1);
     expect(m.agentes.map((a) => [a.x, a.z].join())).toEqual(antes);
   });
+});
+
+describe('Multitud: la cola visible coincide con la de la simulación', () => {
+  const VENT = PUNTOS.ventanilla;
+  /** Clientes que se ven "en la cola": van hacia su hueco o la ventanilla, o están recogiendo. */
+  const enColaVisible = (m: Multitud) =>
+    m.agentes.filter((a) => a.activo && a.tipo === 0 && ((a.fase === 0 && a.alAcabar === 1) || a.fase === 1)).length;
+  /** Clientes de pie en el pasillo de la cola (delante de la ventanilla, hacia +Z). */
+  const enPasillo = (m: Multitud) =>
+    m.agentes.filter((a) => a.activo && a.tipo === 0 && a.fase !== 2 &&
+      Math.abs(a.x - VENT.x) < 1.5 && a.z > VENT.z + 0.4).length;
+
+  for (const esc of ['lanzamiento', 'mucha-afluencia'] as const) {
+    for (const v of [1, 5, 20] as const) {
+      it(`${esc} a ×${v}: nunca hay más de 3 de más en la cola visible (10:00–11:30)`, () => {
+        st().setEscenario(esc);
+        st().saltarA(10 * 60);
+        st().setVelocidad(v);
+        const m = new Multitud();
+        m.procesar(st());
+        const dt = 1 / 60;
+        let peor = 0;
+        let donde = '';
+        let pasillo1110 = -1;
+        let cola1110 = -1;
+        while (st().minuto < 11 * 60 + 30) {
+          st().tick(dt);
+          m.procesar(st());
+          m.transeuntes(dt);
+          m.mover(dt, st().snapshot, st().minuto);
+          const exceso = enColaVisible(m) - enCola();
+          if (exceso > peor) {
+            peor = exceso;
+            donde = `${st().minuto.toFixed(1)} visibles=${enColaVisible(m)} sim=${enCola()}`;
+          }
+          if (pasillo1110 < 0 && st().minuto >= 11 * 60 + 10) {
+            pasillo1110 = enPasillo(m);
+            cola1110 = enCola();
+          }
+        }
+        expect(peor, donde).toBeLessThanOrEqual(3);
+        // a las 11:10 solo puede haber en el pasillo quien está en la cola de la simulación
+        expect(pasillo1110).toBeLessThanOrEqual(cola1110);
+      }, 120_000);
+    }
+  }
 });

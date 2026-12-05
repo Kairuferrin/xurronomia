@@ -3,7 +3,7 @@ import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { DATOS } from '../datos/datos';
 import type { EscenarioDef, EscenarioId } from '../datos/tipos';
-import { useXurro } from '../estado/store';
+import { estaAbierto, useXurro } from '../estado/store';
 import type { Equipo } from '../sim/capacidad';
 import type { EstadoSim, EventoSim } from '../sim/motor';
 import { mulberry32 } from '../sim/rng';
@@ -25,8 +25,23 @@ const FACTOR: Record<number, number> = { 0: 0, 1: 1.3, 5: 2.2, 20: 3.2 };
 const T_LLEGADA: Record<number, number> = { 0: 6, 1: 6, 5: 2.5, 20: 1 };
 /** Eventos más antiguos que esto (minutos simulados) se resuelven sin animación. */
 const RETRASO_MAX = 10;
-/** Minutos simulados por encima de los cuales un lote de eventos viene de un salto y no de un tick. */
+/**
+ * Minutos simulados por encima de los cuales un lote de eventos viene de un salto y no de un tick.
+ * El store limita cada tick a dt ≤ 0,25 s reales; a ×20 eso son 20 · 0,25 = 5 min, así que
+ * cualquier avance mayor (con un margen de 0,5) solo puede venir de `saltarA`.
+ */
 const SALTO_TICK = 5.5;
+/** Segundos reales en los que alguien de la cola alcanza su hueco cuando la cola avanza. */
+const T_HUECO = 0.25;
+/** Escala de las esperas en tiempo real (recoger, mirar la cola) según la velocidad. */
+const ESPERA: Record<number, number> = { 0: 1, 1: 1, 5: 0.4, 20: 0.15 };
+/** Quien está más lejos que esto de la ventanilla cuando lo atienden no pasa a recoger. */
+const DIST_RECOGER = 1.6;
+/** Como mucho, tantos a la vez junto a la ventanilla recogiendo; el resto se lleva el cono sin pararse. */
+const MAX_RECOGIENDO = 2;
+/** Media anchura del pasillo de la cola y cuántos que ya no están en ella toleramos dentro. */
+const PASILLO_X = 1.5;
+const MAX_EN_PASILLO = 3;
 /** Bordes por los que se sale desde cada banco (índices de BORDES). */
 const SALIDA_BANCO = [[2, 0], [4, 1], [3, 0], [1, 1]];
 
@@ -85,6 +100,8 @@ interface Agente {
   /** desplazamiento del punto de recogida junto a la ventanilla */
   rx: number;
   rz: number;
+  /** orden de aparición (para liberar primero a los más antiguos) */
+  orden: number;
 }
 
 interface Humo { activo: boolean; x: number; y: number; z: number; t: number }
@@ -95,7 +112,7 @@ const nuevoAgente = (): Agente => ({
   alAcabar: FIN_QUITAR, fase: ANDAR, t: 0, hasta: 0, asiento: -1, borde: 0, lado: 1,
   vel: 1, paso: 0, andando: false, aparecer: 1, escala: 1,
   ropa: new THREE.Color(), piel: new THREE.Color(), extra: new THREE.Color(),
-  mochila: false, paraguas: false, cono: false, servido: false, abandona: false, rx: 0, rz: 0,
+  mochila: false, paraguas: false, cono: false, servido: false, abandona: false, rx: 0, rz: 0, orden: 0,
 });
 
 /** Número en [0, 1) a partir de `n` (primer valor de mulberry32, sin crear cierres: se usa en cada fotograma). */
@@ -129,6 +146,7 @@ export class Multitud {
   esc: EscenarioDef = DATOS.escenarios[0];
   acumTranseuntes = 0;
   semillaTranseunte = 1;
+  contador = 0;
   // contexto del fotograma
   v = 0;
   factor = 1;
@@ -167,6 +185,7 @@ export class Multitud {
     a.paraguas = this.lluvia && r() < 0.5;
     a.extra.set(a.paraguas ? PARAGUAS[Math.floor(r() * PARAGUAS.length)] : MOCHILA[Math.floor(r() * MOCHILA.length)]);
     a.cono = a.servido = a.abandona = false;
+    a.orden = ++this.contador;
     return a;
   }
 
@@ -185,8 +204,15 @@ export class Multitud {
 
   /** Camino hasta el borde `b`, rodeando la cola y el remolque cuando hace falta. */
   haciaBorde(a: Agente, b: number) {
-    if (b === 2 && a.z < 8) this.wp(a, -4.2, 6.5);
-    if (b === 3 && a.z > -4) this.wp(a, -7, 5);
+    if (b === 2 || b === 4) {
+      // bordes sur: por un lado de la plaza, nunca por el pasillo de la cola
+      const sx = b === 2 ? -4.5 : 4.5;
+      if (Math.abs(a.x) < 4.5 && a.z < 12) {
+        this.wp(a, sx, Math.max(a.z, 2.6));
+        this.wp(a, sx, 12);
+      }
+    }
+    if (b === 3 && a.z > -4) this.wp(a, -7, Math.min(a.z, 5));
     this.wp(a, BORDES[b][0], BORDES[b][2]);
   }
 
@@ -213,6 +239,12 @@ export class Multitud {
     if (!a.servido) {
       if (s.atendiendo === a.id || s.cola.indexOf(a.id) >= 0) return this.objetivoCola(a.id, s);
       this.prepararSalida(a);
+      if (a.alAcabar !== FIN_COLA) {
+        // estaba lejos: ya sale de lado, sin pasar por la ventanilla
+        this.xz.x = a.wx[0];
+        this.xz.z = a.wz[0];
+        return this.xz;
+      }
     }
     // cada uno recoge en un punto algo distinto para que no se amontonen
     this.xz.x = PUNTOS.ventanilla.x + a.rx;
@@ -220,7 +252,11 @@ export class Multitud {
     return this.xz;
   }
 
-  /** Decide adónde irá tras comprar (un banco libre o un borde) y por qué lado de la ventanilla sale. */
+  /**
+   * Decide adónde irá tras comprar (un banco libre o un borde) y por qué lado de la ventanilla sale.
+   * Solo pasa a recoger quien ya está junto a la ventanilla; el resto (a ×5 o ×20 la simulación va
+   * por delante de los pasos) sale ya con el cono, de lado, para no parecer una cola que no existe.
+   */
   prepararSalida(a: Agente) {
     if (a.servido) return;
     a.servido = true;
@@ -239,6 +275,49 @@ export class Multitud {
     a.lado = a.asiento >= 0 ? (ASIENTOS[a.asiento].x < 0 ? -1 : 1) : (a.borde === 1 || a.borde === 4 ? 1 : -1);
     a.rx = a.lado * (0.55 + hash(a.id + 0.1) * 0.5);
     a.rz = hash(a.id + 0.2) * 0.45;
+    const vent = PUNTOS.ventanilla;
+    if (Math.hypot(a.x - vent.x, a.z - vent.z) > DIST_RECOGER || this.recogiendo() >= MAX_RECOGIENDO) {
+      // sale hacia su lado de la plaza, fuera del pasillo de la cola
+      const dx = a.x - vent.x;
+      const lado = Math.abs(dx) < PASILLO_X ? a.lado : Math.sign(dx);
+      a.cono = true;
+      this.irseTrasComprar(a, vent.x + lado * Math.max(3, Math.abs(dx)), a.z);
+    }
+  }
+
+  /** Cuántos clientes van a recoger o están recogiendo junto a la ventanilla. */
+  recogiendo(): number {
+    let n = 0;
+    for (const a of this.agentes) {
+      if (a.activo && a.tipo === CLIENTE && a.servido && (a.fase === RECOGER || (a.fase === ANDAR && a.alAcabar === FIN_COLA))) n++;
+    }
+    return n;
+  }
+
+  /** Ruta de salida tras comprar: primero a (x, z), luego al banco o al borde. */
+  irseTrasComprar(a: Agente, x: number, z: number) {
+    const asiento = a.asiento;
+    this.ruta(a, asiento >= 0 ? FIN_SENTAR : FIN_QUITAR);
+    this.wp(a, x, z);
+    // si su banco o su borde queda al otro lado de la cola, cruza por detrás del remolque
+    const destinoX = asiento >= 0 ? ASIENTOS[asiento].x : BORDES[a.borde][0];
+    if (Math.sign(destinoX) !== Math.sign(x) && z > PUNTOS.ventanilla.z - 0.5) {
+      this.wp(a, x, -2.6);
+      x = -x;
+      z = -2.6;
+      this.wp(a, x, z);
+    }
+    if (asiento >= 0) this.wp(a, ASIENTOS[asiento].x, ASIENTOS[asiento].z);
+    else {
+      // la ruta al borde se calcula desde el punto de salida, no desde donde está ahora
+      const px = a.x;
+      const pz = a.z;
+      a.x = x;
+      a.z = z;
+      this.haciaBorde(a, a.borde);
+      a.x = px;
+      a.z = pz;
+    }
   }
 
   nuevoCliente(id: number, s: EstadoSim, animar: boolean) {
@@ -341,6 +420,40 @@ export class Multitud {
     // La cola visible siempre contiene a quien está en la cola de la simulación.
     for (let i = 0; i < s.cola.length; i++) if (!this.clientes.has(s.cola[i])) this.nuevoCliente(s.cola[i], s, false);
     if (s.atendiendo !== null && !this.clientes.has(s.atendiendo)) this.nuevoCliente(s.atendiendo, s, false);
+    this.limpiarPasillo(s, estaAbierto(st.minuto));
+  }
+
+  /**
+   * Red de seguridad: la cola visible nunca puede ser más larga que la simulada. Si en el pasillo
+   * de la cola se acumulan más de MAX_EN_PASILLO personas que ya compraron o se van, se libera a
+   * las más antiguas; con el local cerrado y la cola vacía, nadie sigue yendo hacia la ventanilla.
+   */
+  limpiarPasillo(s: EstadoSim, abierto: boolean) {
+    const vent = PUNTOS.ventanilla;
+    const sinCola = s.cola.length === 0 && s.atendiendo === null;
+    let n = 0;
+    for (const a of this.agentes) {
+      if (!a.activo || a.tipo !== CLIENTE) continue;
+      if (!abierto && sinCola && !a.servido && !a.abandona && a.alAcabar === FIN_COLA && a.fase === ANDAR) {
+        this.soltar(a);
+        continue;
+      }
+      if (this.enPasillo(a, vent)) n++;
+    }
+    while (n > MAX_EN_PASILLO) {
+      let viejo: Agente | null = null;
+      for (const a of this.agentes) {
+        if (a.activo && a.tipo === CLIENTE && this.enPasillo(a, vent) && (!viejo || a.orden < viejo.orden)) viejo = a;
+      }
+      if (!viejo) break;
+      this.soltar(viejo);
+      n--;
+    }
+  }
+
+  private enPasillo(a: Agente, vent: { x: number; z: number }) {
+    return (a.servido || a.abandona) && a.fase !== SENTADO && a.fase !== RECOGER &&
+      Math.abs(a.x - vent.x) < PASILLO_X && a.z > vent.z + 0.6;
   }
 
   transeuntes(dt: number) {
@@ -363,12 +476,13 @@ export class Multitud {
 
   mover(dt: number, s: EstadoSim, minuto: number) {
     const vent = PUNTOS.ventanilla;
+    const espera = ESPERA[this.v] ?? 1;
     for (const a of this.agentes) {
       if (!a.activo) continue;
       a.aparecer = Math.min(1, a.aparecer + dt * 3);
       a.andando = false;
       if (a.fase === ANDAR) {
-        const dinamico = a.k >= a.n && a.alAcabar === FIN_COLA;
+        let dinamico = a.k >= a.n && a.alAcabar === FIN_COLA;
         let tx = a.x;
         let tz = a.z;
         if (a.k < a.n) {
@@ -378,11 +492,15 @@ export class Multitud {
           const d = this.destinoCola(a, s);
           tx = d.x;
           tz = d.z;
+          dinamico = a.alAcabar === FIN_COLA; // puede haber salido de lado al saberse atendido
         }
         const dx = tx - a.x;
         const dz = tz - a.z;
         const dist = Math.hypot(dx, dz);
-        const paso = PASO_ANDAR * this.factor * a.vel * dt;
+        let paso = PASO_ANDAR * this.factor * a.vel * dt;
+        // en la cola se alcanza el hueco en ≈0,25 s reales: la cola visible sigue a la simulada
+        // (con un mínimo de 2 m/s para que el último tramo no se alargue)
+        if (dinamico) paso = Math.max(paso, dist * Math.min(1, dt / T_HUECO), 2 * dt);
         if (dist > 0.02) {
           const f = Math.min(1, paso / dist);
           a.x += dx * f;
@@ -409,13 +527,7 @@ export class Multitud {
         } else this.soltar(a);
       } else if (a.fase === RECOGER) {
         a.t += dt;
-        if (a.t > 0.6) {
-          const asiento = a.asiento;
-          this.ruta(a, asiento >= 0 ? FIN_SENTAR : FIN_QUITAR);
-          this.wp(a, a.lado * 2.3, 2.6);
-          if (asiento >= 0) this.wp(a, ASIENTOS[asiento].x, ASIENTOS[asiento].z);
-          else this.haciaBorde(a, a.borde);
-        }
+        if (a.t > 0.6 * espera) this.irseTrasComprar(a, a.lado * 2.3, 2.6);
       } else if (a.fase === SENTADO) {
         a.t += dt;
         if (minuto >= a.hasta && a.t > 4) {
@@ -431,7 +543,7 @@ export class Multitud {
       } else if (a.fase === MIRAR) {
         a.t += dt;
         girarHacia(a, Math.atan2(vent.x - a.x, vent.z - a.z), dt * 6);
-        if (a.t > 1.3) {
+        if (a.t > 1.3 * espera) {
           for (const h of this.humo) {
             if (h.activo) continue;
             h.activo = true;
