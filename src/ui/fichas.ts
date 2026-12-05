@@ -21,7 +21,7 @@ export const fichas: Record<ObjetoId, () => Contenido> = {
     return {
       titulo: 'Freidora',
       filas: [
-        { etiqueta: 'Precio', valor: 'pendiente', fuente: 'por-verificar', nota: 'precio por recoger' },
+        { etiqueta: 'Precio', valor: fmtEur(N.fogon.valor), fuente: N.fogon.fuente, nota: N.fogon.nota },
         { etiqueta: 'Churros por carga', valor: fmtNum(C.churrosPorCarga.valor), fuente: C.churrosPorCarga.fuente, nota: C.churrosPorCarga.nota },
         { etiqueta: 'Minutos por carga', valor: fmtNum(C.minPorCarga.valor), fuente: C.minPorCarga.fuente, nota: C.minPorCarga.nota },
         { etiqueta: 'Capacidad de la freidora', valor: `${fmtNum(cap.freidoraHora)} raciones/h`, fuente: 'derivado', nota: 'depende de los supuestos pendientes de entrevista' },

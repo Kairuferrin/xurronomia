@@ -43,7 +43,7 @@ Ejemplo: si la churrería te dice que una freidora saca 40 raciones por hora, bu
 precio: { valor: '1,50 €', fuente: 'observado', nota: 'visto el 15/01/2027' }
 ```
 
-Cuando haya precios observados, el Índice Xurronomía (sección Marketing) los usará solo.
+Cuando haya precios observados, el Índice Xurronomía (sección Competencia) los usará solo.
 
 Después de cambiar algo, guarda el archivo; con `npm run dev` abierto la web se actualiza sola. Ejecuta `npm test` por si algún cálculo dependía de ese número.
 

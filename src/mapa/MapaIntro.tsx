@@ -36,7 +36,7 @@ export function MapaIntro({ saliendo }: { saliendo: boolean }) {
   return (
     <div className={`mapa-intro ${saliendo ? 'saliendo' : ''}`}>
       <MapContainer center={BARCELONA} zoom={12} zoomControl={false} className="mapa-leaflet">
-        <TileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="© OpenStreetMap contributors" />
+        <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png" attribution="© OpenStreetMap contributors" />
         <Vuelo />
         {DATOS.competidores.map((c) => {
           const directa = c.tipo === 'directa';

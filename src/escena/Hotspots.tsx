@@ -27,6 +27,10 @@ const HOTSPOTS: Record<ObjetoId, Vector3> = {
 
 const DURACION = 0.8;
 const DISTANCIA = 7;
+/** En móvil la hoja inferior tapa ~55vh: el objeto debe quedar en el centro del 45 % de arriba. */
+const MOVIL_PX = 768;
+const SUBIR_MOVIL = 0.5 - 0.45 / 2;
+const ARRIBA = new Vector3(0, 1, 0);
 const suave = (t: number) => t * t * (3 - 2 * t);
 
 interface Vista { pos: Vector3; objetivo: Vector3 }
@@ -47,7 +51,15 @@ function CamaraFoco() {
       if (!previa.current) previa.current = anim.current?.retorno ? anim.current.a : ahora;
       const foco = HOTSPOTS[seleccion];
       const dir = previa.current.pos.clone().sub(previa.current.objetivo).normalize();
-      anim.current = { t: 0, de: ahora, a: { pos: foco.clone().addScaledVector(dir, DISTANCIA), objetivo: foco.clone() } };
+      const objetivo = foco.clone();
+      if (window.innerWidth < MOVIL_PX) {
+        // apunta por debajo del objeto (en el "arriba" de la pantalla) para que quede sobre la hoja inferior
+        const fov = 'fov' in camera ? (camera.fov as number) : 50;
+        const alto = 2 * DISTANCIA * Math.tan(((fov * Math.PI) / 180) / 2);
+        const arribaPantalla = ARRIBA.clone().addScaledVector(dir, -dir.dot(ARRIBA)).normalize();
+        objetivo.addScaledVector(arribaPantalla, -alto * SUBIR_MOVIL);
+      }
+      anim.current = { t: 0, de: ahora, a: { pos: objetivo.clone().addScaledVector(dir, DISTANCIA), objetivo } };
     } else if (previa.current) {
       anim.current = { t: 0, de: ahora, a: previa.current, retorno: true };
       previa.current = null;

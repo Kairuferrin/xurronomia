@@ -1,5 +1,6 @@
 import { DATOS } from '../../datos/datos';
 import type { Fuente } from '../../datos/tipos';
+import { fmtEur, fmtNum, fmtPct } from '../../formato';
 import { Etiqueta } from '../Etiqueta';
 
 const LEYENDA: [Fuente, string][] = [
@@ -26,25 +27,71 @@ const ETIQUETAS: Record<string, string> = {
   facultad: 'Facultad', lluvia: 'Lluvia', lanzamiento: 'Lanzamiento', curvaHoraria: 'Curva horaria', oleadas: 'Oleadas',
   escenarios: 'Escenarios', marketing: 'Marketing', riesgos: 'Riesgos', racionesDia: 'raciones/día', precio: 'precio',
   kitExamenes: 'Kit de exámenes', ticketMedio: 'ticket medio', foodCost: 'food cost', estudiantes: 'estudiantes',
+  freidoraSG: 'Freidora sin gluten', costeVaso: 'coste del vaso', regalos: 'churros regalados',
+  costeRegalo: 'coste por churro regalado', churrosPorCarga: 'churros por carga', minPorCarga: 'minutos por carga',
+  churrosPorRacion: 'churros por ración', segCobrar: 'tiempo de cobrar', segEmplatar: 'tiempo de emplatar',
+  factorApoyo: 'tiempos con persona de apoyo', maxDentro: 'personas como máximo dentro del remolque',
+  umbralAbandono: 'cola a partir de la cual la gente se va', factorAprendizaje: 'tiempos las primeras semanas',
+  pctSinGluten: 'pedidos sin gluten', factorServicioRegalo: 'tiempo de atención de un regalo',
+  factorFreirMultitarea: 'tiempo en la freidora si también cobra o emplata', xrn: 'Cotización XRN',
+  dip: 'descuento del dip',
 };
+
+type Formato = (v: number) => string;
+const eur2: Formato = (v) => fmtEur(v, 2);
+const num: Formato = (v) => fmtNum(v);
+const veces: Formato = (v) => `× ${fmtNum(v, 1)}`;
+/** Cómo se muestra el valor de cada clave hoja (sin formato no se muestra ningún número). */
+const FORMATOS: Record<string, Formato> = {
+  ticketMedio: eur2, foodCost: fmtPct, freidoraSG: (v) => fmtEur(v), costeVaso: eur2, costeRegalo: eur2,
+  racionesDia: num, regalos: num, churrosPorCarga: num, minPorCarga: (v) => `${fmtNum(v)} min`, churrosPorRacion: num,
+  segCobrar: (v) => `${fmtNum(v)} s`, segEmplatar: (v) => `${fmtNum(v)} s`, factorApoyo: veces, maxDentro: num,
+  umbralAbandono: (v) => `${fmtNum(v)} personas`, factorAprendizaje: veces, pctSinGluten: fmtPct,
+  factorServicioRegalo: (v) => `${fmtPct(v)} del de una venta`, factorFreirMultitarea: fmtPct, estudiantes: num,
+  dip: fmtPct, precio: eur2,
+};
+
+/** Valor legible de un nodo con fuente; `claves` es la ruta cruda (claves y nombres). */
+function valorLegible(claves: string[], o: Record<string, unknown>): string {
+  const v = o.valor;
+  const hoja = claves.filter((c) => !OCULTOS.includes(c)).pop() ?? '';
+  if (claves[0] === 'curvaHoraria') {
+    const c = o as unknown as { horas: number[]; valores: number[] };
+    return c.horas.map((h, i) => `${fmtNum(h)}–${fmtNum(h + 1)}: ${fmtNum(c.valores[i])}`).join(' · ');
+  }
+  if (claves[0] === 'oleadas') {
+    const ol = o as unknown as { duracionMin: number; fraccion: number };
+    return `picos de ${fmtNum(ol.duracionMin)} min con el ${fmtPct(ol.fraccion)} de la demanda de cada hora`;
+  }
+  if (claves[0] === 'riesgos') return String(o.respuesta ?? '');
+  if (typeof v !== 'number') return v === undefined ? '' : String(v);
+  if (claves[0] === 'gastosFijos') return `${fmtEur(v)}/mes`;
+  if (claves[0] === 'inversion') return fmtEur(v);
+  const f = FORMATOS[hoja];
+  return f ? f(v) : fmtNum(v, 2);
+}
 
 interface Item { ruta: string; valor: string; fuente: Fuente; nota?: string }
 
 const esFuente = (v: unknown): v is Fuente => typeof v === 'string' && LEYENDA.some(([f]) => f === v);
 
-/** Recorre DATOS y recoge todo valor con fuente supuesto o por-verificar. */
+/** Recorre DATOS y recoge todo valor con fuente supuesto o por-verificar, ya formateado. */
 export function recogerSupuestos(nodo: unknown, ruta: string[] = [], salida: Item[] = []): Item[] {
   if (Array.isArray(nodo)) {
     nodo.forEach((x, i) => {
-      const o = x as { nombre?: string; id?: string };
-      recogerSupuestos(x, [...ruta, o?.nombre ?? o?.id ?? String(i + 1)], salida);
+      const o = x as { nombre?: string; riesgo?: string; id?: string };
+      recogerSupuestos(x, [...ruta, o?.nombre ?? o?.riesgo ?? o?.id ?? String(i + 1)], salida);
     });
   } else if (nodo && typeof nodo === 'object') {
     const o = nodo as Record<string, unknown>;
     if (esFuente(o.fuente) && (o.fuente === 'supuesto' || o.fuente === 'por-verificar')) {
-      const v = o.valor;
-      if (v !== 'pendiente') {
-        salida.push({ ruta: ruta.filter((r) => !OCULTOS.includes(r)).map((r) => ETIQUETAS[r] ?? r).join(': '), valor: v === undefined ? '' : String(v), fuente: o.fuente, nota: o.nota as string | undefined });
+      if (o.valor !== 'pendiente') {
+        salida.push({
+          ruta: ruta.filter((r) => !OCULTOS.includes(r)).map((r) => ETIQUETAS[r] ?? r).join(': '),
+          valor: valorLegible(ruta, o),
+          fuente: o.fuente,
+          nota: o.nota as string | undefined,
+        });
       }
     }
     for (const [k, v] of Object.entries(o)) {

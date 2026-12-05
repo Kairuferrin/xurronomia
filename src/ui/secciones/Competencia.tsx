@@ -5,10 +5,15 @@ import { Etiqueta } from '../Etiqueta';
 
 const racion = DATOS.carta.productos.find((p) => p.id === 'racion')!;
 
-/** Churros que te llevas por el precio de un café; null si aún no hay precio observado. */
+/**
+ * Churros que te llevas por el precio de un café; null si aún no hay precio observado.
+ * Acepta el formato del README ("1,50 €") y también "1.50".
+ */
 export function churrosPorCafe(precio?: string): number | null {
   if (!precio) return null;
-  const n = Number(precio.replace(',', '.'));
+  const limpio = precio.replace(/[^\d,.]/g, '').replace(',', '.');
+  if (!limpio) return null;
+  const n = Number(limpio);
   if (!Number.isFinite(n) || n <= 0) return null;
   return n / (racion.precio.valor / racion.churros);
 }
