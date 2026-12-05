@@ -137,9 +137,9 @@ export const DATOS = {
   },
   descuentoFinal: {
     pct: 0.2,
-    ventanas: [[720, 750], [1110, 1140]] as [number, number][],
+    ventanas: [[1110, 1140]] as [number, number][],
     fuente: 'proyecto' as Fuente,
-    nota: 'campaña; solo se aplica en la simulación',
+    nota: 'campaña; solo se aplica en la simulación. Solo al cierre del día: de 12:00 a 12:30 coincidiría con la oleada más grande y regalaría margen a quien compraría igual',
   },
   lluvia: {
     costeChocolate: d(0.18, 'derivado', '1,00 € de diferencia en la carta ÷ 1,10 × 20 %'),
@@ -214,7 +214,7 @@ export const DATOS = {
       'Churro gratis por seguir la cuenta en el lanzamiento.',
       'Tarjeta de sellos "Acciones Xurronomía" (10 sellos = "dividendo").',
       'Kit de exámenes.',
-      '−20 % la última media hora.',
+      '−20 % la última media hora del día (18:30–19:00).',
     ],
     fueraDeRedes: [
       'Remolque rotulado y pizarra',

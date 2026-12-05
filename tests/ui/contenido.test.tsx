@@ -60,7 +60,7 @@ describe('Marketing y paneles sin ceros superfluos', () => {
   it('el −20 % se escribe sin ",0"', async () => {
     const { Marketing } = await import('../../src/ui/secciones/Marketing');
     const { container } = render(<Marketing />);
-    expect(container.textContent).toMatch(/−20 % de la última media hora/);
+    expect(container.textContent).toMatch(/−20 % de la última media hora del día \(18:30–19:00\)/);
     expect(container.textContent).not.toMatch(/,0 %/);
     expect(screen.getAllByText(/10 %/).length).toBeGreaterThan(0);
   });

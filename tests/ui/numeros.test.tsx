@@ -31,7 +31,7 @@ describe('PanelQueSiPasaria', () => {
   it('recuperación a 150 raciones y overrides locales', () => {
     render(<PanelQueSiPasaria />);
     expect(screen.getByTestId('recuperacion')).toHaveTextContent('≈ 20 meses lectivos (≈ 2,0 cursos)');
-    expect(screen.getByText(/El −20 % de la última media hora no está incluido/)).toBeInTheDocument();
+    expect(screen.getByText(/El −20 % de la última media hora del día \(18:30–19:00\) no está incluido/)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Canon UB'), { target: { value: '0' } });
     expect(screen.getByTestId('beneficio')).toHaveTextContent('5.082 €');
     fireEvent.change(screen.getByLabelText('Food cost'), { target: { value: '30' } });

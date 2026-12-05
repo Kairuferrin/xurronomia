@@ -38,8 +38,8 @@ describe('modelo económico', () => {
 });
 
 describe('campaña −20 %', () => {
-  it('coste mensual ≈ 408 € con 150 raciones/día (12:00–12:30 cae en la oleada de las 12:00)', () => {
-    expect(costeDescuentoFinalMes(150)).toBeCloseTo(408, 0);
+  it('coste mensual ≈ 171 € con 150 raciones/día (solo 18:30–19:00)', () => {
+    expect(costeDescuentoFinalMes(150)).toBeCloseTo(170.7, 0);
   });
 });
 

@@ -28,7 +28,7 @@ export function ResumenDia() {
       : `Nadie se fue por la cola (se va quien la ve con ${fmtNum(UMBRAL.valor)} personas).`,
   );
   if (snap.vendidasDescuento > 0) {
-    partes.push(`${fmtNum(snap.vendidasDescuento)} se vendieron con el −${fmtPct(DATOS.descuentoFinal.pct)} de la última media hora, que el plan no incluye.`);
+    partes.push(`${fmtNum(snap.vendidasDescuento)} se vendieron con el −${fmtPct(DATOS.descuentoFinal.pct)} de la última media hora del día (18:30–19:00), que el plan no incluye.`);
   }
   if (extraCosteVenta > 0) {
     partes.push(`Con la lluvia se regaló el chocolate con cada ración, así que cada venta deja ${fmtEur(extraCosteVenta, 2)} menos.`);

@@ -123,7 +123,7 @@ export function PanelQueSiPasaria() {
       </dl>
       <NotaExtraCoste extra={extraCosteVenta} />
       <p className="nota">
-        El −{fmtPct(DATOS.descuentoFinal.pct)} de la última media hora no está incluido en el plan: es una campaña para vender lo que sobra y cuesta
+        El −{fmtPct(DATOS.descuentoFinal.pct)} de la última media hora del día (18:30–19:00) no está incluido en el plan: es una campaña para vender lo que sobra y cuesta
         unos {fmtEur(costeDescuentoFinalMes(raciones, ticket))}/mes <Etiqueta fuente="derivado" /> (ver simulación).
       </p>
     </div>
