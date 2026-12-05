@@ -36,7 +36,7 @@ const escenarios: EscenarioDef[] = [
   },
   {
     id: 'lluvia', nombre: 'Lluvia', racionesDia: d(40, 'supuesto', 'informe §8; la entrevista dice que con lluvia no se vende nada, pero en la facultad la gente viene igual a clase'),
-    razon: 'Según la churrería entrevistada, con lluvia no se vende nada. En la facultad la gente viene igual a clase y hay toldo y oferta de "día de lluvia", así que suponemos 40: justo el punto de equilibrio. Es un día suelto, no un mes entero.',
+    razon: 'Según la churrería entrevistada, con lluvia no se vende nada. En la facultad la gente viene igual a clase y hay toldo y oferta de "día de lluvia", así que suponemos 40. Con la oferta (chocolate y vaso gratis) el margen baja a 1,85 €, así que este día pierde dinero: ≈ −220 €/mes si todo el mes fuera así (con 46 raciones quedaría en 0). Es un día suelto, no un mes entero.',
     clima: 'lluvia', transeuntesHora: 40, regalos: 0, extraCosteVenta: 0.28, semilla: 5,
   },
   {
@@ -81,14 +81,14 @@ export const DATOS = {
       { nombre: 'Stock inicial', dato: d(400, 'proyecto') },
       { nombre: 'Marca', dato: d(500, 'proyecto') },
       { nombre: 'Trámites', dato: d(200, 'proyecto') },
-      { nombre: 'Colchón 2 meses', dato: d(3401, 'proyecto', '2 meses de gastos fijos; informe §7') },
+      { nombre: 'Colchón 2 meses', dato: d(3400, 'proyecto', '2 meses de gastos fijos (2 × 1.700 €); informe §7') },
     ],
   },
   gastosFijos: {
     partidas: [
       { nombre: 'Canon UB', dato: d(400, 'supuesto', 'referencias: licencia de vía pública de un churrero (El Español) y canon mínimo del 5 % de la facturación que la UB pide a las cafeterías de sus facultades (licitación 2023/83, sin comprobar aquí); no es una tarifa para el remolque') },
       { nombre: 'Autónomos', dato: d(443.2, 'proyecto', '5 × 88,64') },
-      { nombre: 'Seguros', dato: d(83, 'proyecto') },
+      { nombre: 'Seguros', dato: d(83, 'proyecto', 'el informe redondea a 83 € (exacto 83,33 €); con el redondeo los gastos fijos dan 1.700 €, como en el informe') },
       { nombre: 'Butano', dato: d(390, 'supuesto', '1 bombona/día; precio de la bombona 19,50 € (fuente Demócrata)') },
       { nombre: 'Gasolina del generador', dato: d(264, 'proyecto', '1,1 L/h × 7,5 h × 20 días × 1,60 €/L') },
       { nombre: 'Gestoría', dato: d(60, 'proyecto') },

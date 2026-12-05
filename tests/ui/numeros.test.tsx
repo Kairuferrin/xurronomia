@@ -56,7 +56,7 @@ describe('Numeros', () => {
 
   it('muestra inversión, aviso y penetración', () => {
     render(<Numeros />);
-    expect(screen.getByText(/19\.142 €/)).toBeInTheDocument();
+    expect(screen.getByText(/19\.141 €/)).toBeInTheDocument();
     expect(screen.getByText(/no es lo que tarda el inversor/i)).toBeInTheDocument();
     expect(screen.getByText(/2,3 %/)).toBeInTheDocument();
   });

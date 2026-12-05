@@ -18,9 +18,9 @@ describe('DATOS', () => {
     recorre(DATOS, 'DATOS', fallos);
     expect(fallos).toEqual([]);
   });
-  it('la inversión suma 19142 con fuente proyecto', () => {
+  it('la inversión suma 19141 con fuente proyecto', () => {
     const s = DATOS.inversion.partidas.reduce((a, p) => a + p.dato.valor, 0);
-    expect(s).toBe(19142);
+    expect(s).toBe(19141);
     DATOS.inversion.partidas.forEach((p) => expect(p.dato.fuente).toBe('proyecto'));
   });
   it('8 escenarios con nombres y semillas únicas', () => {
