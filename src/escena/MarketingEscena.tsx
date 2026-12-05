@@ -3,7 +3,8 @@ import { useRef } from 'react';
 import * as THREE from 'three';
 import { DATOS } from '../datos/datos';
 import { estaAbierto, useXurro } from '../estado/store';
-import { enVentana, pctCorto } from './marketingLogica';
+import { fmtPct } from '../formato';
+import { enVentana } from './marketingLogica';
 import { VY0, W } from './puntos';
 import { rotulo, useTextura } from './rotulos';
 
@@ -132,7 +133,7 @@ function VasosQR() {
 function CartelDescuento() {
   const dentro = useXurro((s) => enVentana(s.minuto, DATOS.descuentoFinal.ventanas));
   const tex = useTextura(() => rotulo([
-    { texto: `−${pctCorto(DATOS.descuentoFinal.pct)}`, tam: 0.42, color: '#fbf7f0', peso: 900 },
+    { texto: `−${fmtPct(DATOS.descuentoFinal.pct)}`, tam: 0.42, color: '#fbf7f0', peso: 900 },
     { texto: 'última media hora', tam: 0.14, color: '#fbf7f0', peso: 700 },
   ], { ancho: 512, alto: 352, fondo: '#c0392b', borde: '#fbf7f0' }));
   const g = useAparicion(dentro);

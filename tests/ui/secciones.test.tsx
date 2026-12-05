@@ -57,7 +57,7 @@ describe('secciones de lectura', () => {
   it('Carta: precios de lista y −5 % UB solo informativo', () => {
     render(<Carta />);
     expect(screen.getByText('Ración + chocolate')).toBeInTheDocument();
-    expect(screen.getByText(/5,0 %/)).toBeInTheDocument();
+    expect(screen.getByText(/5 %/)).toBeInTheDocument();
     expect(screen.getByText(/4,50 €/)).toBeInTheDocument();
   });
 

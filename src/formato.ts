@@ -18,12 +18,15 @@ export function fmtNum(n: number, decimales = 0): string {
   return numero(n, decimales, decimales);
 }
 
-export function fmtPct(n: number): string {
-  return `${numero(n * 100, 1, 1)} %`;
+/** Porcentaje con hasta `maxDecimales` decimales y sin ceros superfluos: "20 %", "2,3 %". */
+export function fmtPct(n: number, maxDecimales = 1): string {
+  return `${numero(n * 100, 0, maxDecimales)} %`;
 }
 
+/** Hora del reloj "hh:mm"; los minutos fraccionarios se truncan (479,7 → "07:59", nunca "07:60"). */
 export function fmtHora(minuto: number): string {
-  const h = Math.floor(minuto / 60);
-  const m = Math.round(minuto % 60);
+  const t = Math.floor(minuto);
+  const h = Math.floor(t / 60);
+  const m = t % 60;
   return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
 }

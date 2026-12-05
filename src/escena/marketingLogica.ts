@@ -7,9 +7,6 @@ import { mulberry32 } from '../sim/rng';
 export const enVentana = (minuto: number, ventanas: [number, number][]): boolean =>
   ventanas.some(([a, b]) => minuto >= a && minuto < b);
 
-/** Porcentaje sin decimales superfluos ("20 %") a partir de fmtPct. */
-export const pctCorto = (fraccion: number): string => fmtPct(fraccion).replace(',0 %', ' %');
-
 export interface CotizacionXrn {
   valor: number;
   /** Variación respecto a la hora anterior, en fracción (0,018 = 1,8 %). */
@@ -33,7 +30,7 @@ export function xrn(escenarioId: EscenarioId, hora: number): CotizacionXrn {
 
 /** Líneas de la pizarra para la cotización. */
 export function textoXrn(x: CotizacionXrn): string[] {
-  if (x.baja) return ['XRN en mínimos: compra en el dip', `−${pctCorto(DATOS.marketing.xrn.dip.valor)} relleno del día`];
+  if (x.baja) return ['XRN en mínimos: compra en el dip', `−${fmtPct(DATOS.marketing.xrn.dip.valor)} relleno del día`];
   return [`XRN ${fmtNum(x.valor, 2)} ▲ ${fmtPct(Math.abs(x.variacion))}`];
 }
 

@@ -69,7 +69,7 @@ export const fichas: Record<ObjetoId, () => Contenido> = {
       ...DATOS.inversion.partidas.map((p) => ({ etiqueta: p.nombre, valor: fmtEur(p.dato.valor), fuente: p.dato.fuente, nota: p.dato.nota })),
       { etiqueta: 'Total', valor: fmtEur(sumar(DATOS.inversion.partidas)), fuente: 'derivado' as Fuente },
     ],
-    texto: `Inversor: aporta ≈${fmtEur(N.inversionInversor.valor)} a cambio del ${fmtPct(N.partInversor.valor).replace(',0 %', ' %')}.`,
+    texto: `Inversor: aporta ≈${fmtEur(N.inversionInversor.valor)} a cambio del ${fmtPct(N.partInversor.valor)}.`,
   }),
   bombona: () => ({
     titulo: 'Bombona y generador: gastos fijos',
