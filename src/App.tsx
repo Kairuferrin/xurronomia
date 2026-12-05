@@ -3,6 +3,7 @@ import { MapaIntro } from './mapa/MapaIntro';
 import * as webgl from './escena/webgl';
 import { useXurro, xurro, type SeccionId } from './estado/store';
 import { Ficha } from './ui/Ficha';
+import { VisitaGuiada } from './ui/VisitaGuiada';
 import { ObjetosMovil, ResumenPestana } from './ui/BarraMovil';
 import { BarraSuperior } from './ui/BarraSuperior';
 import { PanelDirecto } from './ui/PanelDirecto';
@@ -36,6 +37,7 @@ export default function App() {
   const finDia = useXurro((s) => s.finDia);
   const [cajon, setCajon] = useState<'escenario' | 'directo' | null>(null);
   const introVista = useXurro((s) => s.introVista);
+  const visitaActiva = useXurro((s) => s.visita !== null);
   const [saliendo, setSaliendo] = useState(false);
   const [con3D] = useState(() => webgl.soportaWebGL());
 
@@ -87,12 +89,13 @@ export default function App() {
       {(!introVista || saliendo) && <MapaIntro saliendo={introVista} />}
       <aside className={`lateral izq ${cajon === 'escenario' ? 'abierto' : ''}`}><PanelEscenario /></aside>
       <aside className={`lateral der ${cajon === 'directo' ? 'abierto' : ''}`}><PanelDirecto /></aside>
-      {con3D && introVista && cajon === null && <ObjetosMovil />}
+      {con3D && introVista && cajon === null && !visitaActiva && <ObjetosMovil />}
       <nav className="pestanas">
         <button type="button" aria-pressed={cajon === 'escenario'} className={cajon === 'escenario' ? 'activo' : ''} onClick={() => alternar('escenario')}><ResumenPestana cual="escenario" /></button>
         <button type="button" aria-pressed={cajon === 'directo'} className={cajon === 'directo' ? 'activo' : ''} onClick={() => alternar('directo')}><ResumenPestana cual="directo" /></button>
       </nav>
       <Ficha />
+      <VisitaGuiada />
       {finDia && <ResumenDia />}
       {TITULOS.map(([id, t]) => {
         const Contenido = CONTENIDO[id];

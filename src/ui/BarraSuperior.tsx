@@ -21,6 +21,7 @@ export function BarraSuperior() {
           </button>
         ))}
       </nav>
+      <button type="button" className="boton-visita" onClick={() => useXurro.getState().setVisita(0)}>Visita guiada</button>
       <span className="reloj">Martes {fmtHora(minuto)}</span>
     </header>
   );

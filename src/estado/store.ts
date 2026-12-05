@@ -36,6 +36,8 @@ interface Estado {
   seleccion: ObjetoId | null;
   seccion: SeccionId | null;
   introVista: boolean;
+  /** paso de la visita guiada (null = sin visita) */
+  visita: number | null;
   planRaciones: number | null;
   planTicket: number | null;
   planFoodCost: number | null;
@@ -53,6 +55,7 @@ interface Estado {
   abrirSeccion(id: SeccionId | null): void;
   terminarIntro(): void;
   abrirMapa(): void;
+  setVisita(paso: number | null): void;
   setPlan(p: { raciones?: number; ticket?: number; foodCost?: number; canon?: number; butano?: number }): void;
 }
 
@@ -92,6 +95,7 @@ export const useXurro = create<Estado>()((set, get) => {
     seleccion: null,
     seccion: null,
     introVista: leerIntro(),
+    visita: null,
     planRaciones: null,
     planTicket: null,
     planFoodCost: null,
@@ -142,7 +146,8 @@ export const useXurro = create<Estado>()((set, get) => {
       set({ introVista: true });
     },
     // Reabre el mapa solo en esta sesión; no borra lo guardado.
-    abrirMapa: () => set({ introVista: false, seccion: null }),
+    abrirMapa: () => set({ introVista: false, seccion: null, visita: null }),
+    setVisita: (visita) => set({ visita }),
     setPlan: ({ raciones, ticket, foodCost, canon, butano }) =>
       set((s) => ({
         planRaciones: raciones ?? s.planRaciones,

@@ -14,20 +14,21 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 describe('mapa de entrada', () => {
-  it('primera visita: muestra el mapa y "Saltar intro" termina la intro', async () => {
+  it('primera visita: muestra el mapa y "Entrar y explorar" termina la intro', async () => {
     const user = userEvent.setup();
     render(<App />);
-    expect(screen.getByRole('button', { name: /Entrar en la churrería/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Visita guiada \(2 min\)/ })).toBeInTheDocument();
     expect(screen.getByText(/Entre los edificios 690 y 696/)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Saltar intro/ }));
+    await user.click(screen.getByRole('button', { name: /Entrar y explorar/ }));
     expect(xurro().introVista).toBe(true);
     expect(localStorage.getItem('xurronomia.introVista')).toBe('1');
   });
 
-  it('"Entrar en la churrería" también termina la intro', async () => {
+  it('"Visita guiada" termina la intro y empieza la visita', async () => {
     const user = userEvent.setup();
     render(<App />);
-    await user.click(screen.getByRole('button', { name: /Entrar en la churrería/ }));
+    await user.click(screen.getByRole('button', { name: /Visita guiada \(2 min\)/ }));
+    expect(xurro().visita).toBe(0);
     expect(xurro().introVista).toBe(true);
   });
 
@@ -36,8 +37,8 @@ describe('mapa de entrada', () => {
     vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('bloqueado'); });
     const user = userEvent.setup();
     render(<App />);
-    expect(screen.getByRole('button', { name: /Saltar intro/ })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: /Saltar intro/ }));
+    expect(screen.getByRole('button', { name: /Entrar y explorar/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Entrar y explorar/ }));
     expect(xurro().introVista).toBe(true);
   });
 
@@ -48,13 +49,13 @@ describe('mapa de entrada', () => {
     render(<App />);
     await user.click(screen.getByRole('button', { name: /Ver en el mapa/ }));
     expect(xurro().introVista).toBe(false);
-    expect(screen.getByRole('button', { name: /Saltar intro/ })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Entrar y explorar/ })).toBeInTheDocument();
   });
 
   it('con la intro ya vista no se monta el mapa', () => {
     xurro().terminarIntro();
     render(<App />);
-    expect(screen.queryByRole('button', { name: /Saltar intro/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Entrar y explorar/ })).not.toBeInTheDocument();
   });
 
   it('el reloj no avanza mientras se ve el mapa', async () => {

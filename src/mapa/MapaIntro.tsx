@@ -61,8 +61,8 @@ export function MapaIntro({ saliendo }: { saliendo: boolean }) {
         <p>Entre los edificios 690 y 696 · dentro del recinto, con concesión UB</p>
       </div>
       <div className="mapa-botones">
-        <button type="button" className="primario" onClick={() => xurro().terminarIntro()}>Entrar en la churrería</button>
-        <button type="button" onClick={() => xurro().terminarIntro()}>Saltar intro</button>
+        <button type="button" className="primario" onClick={() => { xurro().terminarIntro(); xurro().setVisita(0); }}>Visita guiada (2 min)</button>
+        <button type="button" onClick={() => xurro().terminarIntro()}>Entrar y explorar</button>
       </div>
     </div>
   );

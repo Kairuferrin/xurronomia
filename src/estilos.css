@@ -120,3 +120,17 @@ button { font: inherit; cursor: pointer; }
 .tabla-curso th, .tabla-curso td { padding: 3px 5px; text-align: right; border-bottom: 1px solid #eee; white-space: nowrap; }
 .tabla-curso th:first-child, .tabla-curso td:first-child { text-align: left; }
 .tabla-curso td.negativo { color: #a33; }
+
+.boton-visita { background: var(--marca); color: var(--oscuro); border: 0; border-radius: 6px; padding: 6px 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.visita { position: absolute; z-index: 40; left: 16px; bottom: 16px; width: min(380px, calc(100% - 32px)); background: #fff; border-radius: 12px;
+  padding: 14px 16px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3); font-size: 13px; line-height: 1.45; border-top: 4px solid var(--marca); }
+.visita h3 { margin: 2px 0 6px; font-size: 16px; } .visita p { margin: 0 0 10px; }
+.visita-paso { color: var(--suave); font-size: 11px; margin: 0; }
+.visita-botones { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.visita-botones span { display: flex; gap: 6px; }
+.visita-botones button { border: 0; border-radius: 8px; padding: 8px 14px; background: #eee; }
+.visita-botones button.primario { background: var(--azul); color: #fff; }
+@media (max-width: 767px) {
+  .visita { left: 0; right: 0; bottom: 0; width: auto; border-radius: 14px 14px 0 0; max-height: 45vh; overflow-y: auto; }
+  .boton-visita { padding: 6px 8px; font-size: 11px; }
+}
