@@ -2,7 +2,7 @@ import { useXurro, type SeccionId } from '../estado/store';
 import { fmtHora } from '../formato';
 
 const SECCIONES: [SeccionId, string][] = [
-  ['carta', 'Carta'], ['numeros', 'Números'], ['ubicacion', 'Ubicación'], ['competencia', 'Competencia'],
+  ['carta', 'Carta'], ['numeros', 'Números'], ['curso', 'Curso entero'], ['ubicacion', 'Ubicación'], ['competencia', 'Competencia'],
   ['marketing', 'Marketing'], ['riesgos', 'Riesgos'], ['equipo', 'Equipo'], ['fuentes', 'Fuentes y supuestos'],
 ];
 

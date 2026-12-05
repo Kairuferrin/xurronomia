@@ -8,7 +8,7 @@ export type ObjetoId =
   | 'freidora' | 'freidora-sg' | 'pizarra' | 'caja' | 'remolque'
   | 'bombona' | 'equipo' | 'vaso-qr' | 'toldo' | 'bar-facultad';
 export type SeccionId =
-  | 'carta' | 'numeros' | 'ubicacion' | 'competencia'
+  | 'carta' | 'numeros' | 'curso' | 'ubicacion' | 'competencia'
   | 'marketing' | 'riesgos' | 'equipo' | 'fuentes';
 export type Velocidad = 0 | 1 | 5 | 20;
 

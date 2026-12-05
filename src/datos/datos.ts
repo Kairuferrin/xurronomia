@@ -175,7 +175,25 @@ export const DATOS = {
     gruposAde1: { valor: 'mañana 6 · mediodía 7 · tarde 3', fuente: 'proyecto', nota: '1º de ADE, primer semestre; contados a ojo en el PDF de horarios' } as Dato<string>,
     ubicacion: { lat: 41.3855, lon: 2.1138 },
   },
+  curso: {
+    /** Días con lluvia ≥ 1 mm por mes natural; se pasan a días lectivos × 20/30. */
+    fuenteLluvia: { fuente: 'observado' as Fuente, nota: 'AEMET, valores climatológicos normales de Barcelona Aeropuerto (0076), periodo 1981–2010, días con precipitación ≥ 1 mm' },
+    meses: [
+      { id: 'sep', nombre: 'Septiembre', lluviaMes: 5.2, calor: d(5, 'supuesto', 'máxima media 26,0 °C (AEMET)'), examenes: d(0, 'supuesto'), lanzamiento: 1 },
+      { id: 'oct', nombre: 'Octubre', lluviaMes: 6.3, calor: d(0, 'supuesto'), examenes: d(0, 'supuesto'), lanzamiento: 0 },
+      { id: 'nov', nombre: 'Noviembre', lluviaMes: 5.1, calor: d(0, 'supuesto'), examenes: d(0, 'supuesto'), lanzamiento: 0 },
+      { id: 'dic', nombre: 'Diciembre', lluviaMes: 4.4, calor: d(0, 'supuesto'), examenes: d(0, 'supuesto'), lanzamiento: 0 },
+      { id: 'ene', nombre: 'Enero', lluviaMes: 3.7, calor: d(0, 'supuesto'), examenes: d(10, 'supuesto', 'exámenes del primer semestre'), lanzamiento: 0 },
+      { id: 'feb', nombre: 'Febrero', lluviaMes: 4.0, calor: d(0, 'supuesto'), examenes: d(0, 'supuesto'), lanzamiento: 0 },
+      { id: 'mar', nombre: 'Marzo', lluviaMes: 4.5, calor: d(0, 'supuesto'), examenes: d(0, 'supuesto'), lanzamiento: 0 },
+      { id: 'abr', nombre: 'Abril', lluviaMes: 5.1, calor: d(0, 'supuesto'), examenes: d(0, 'supuesto'), lanzamiento: 0 },
+      { id: 'may', nombre: 'Mayo', lluviaMes: 4.7, calor: d(2, 'supuesto', 'máxima media 21,1 °C (AEMET)'), examenes: d(0, 'supuesto'), lanzamiento: 0 },
+      { id: 'jun', nombre: 'Junio', lluviaMes: 3.6, calor: d(5, 'supuesto', 'máxima media 24,9 °C (AEMET)'), examenes: d(10, 'supuesto', 'exámenes del segundo semestre'), lanzamiento: 0 },
+    ],
+    mesesAprendizaje: d(3, 'entrevista', 'al menos 3 meses aprendiendo; si no hay formación en verano, son septiembre, octubre y noviembre'),
+  },
   entrevista: {
+
     fecha: '5/12/2026',
     quien: 'churrería de temporada (Navidad) en una rambla, con 5–6 personas trabajando',
     respuestas: [

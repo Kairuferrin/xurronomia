@@ -10,6 +10,7 @@ import { PanelEscenario } from './ui/PanelEscenario';
 import { ResumenDia } from './ui/ResumenDia';
 import { Seccion } from './ui/Seccion';
 import { Numeros } from './ui/secciones/Numeros';
+import { Curso } from './ui/secciones/Curso';
 import { Carta } from './ui/secciones/Carta';
 import { Ubicacion } from './ui/secciones/Ubicacion';
 import { Competencia } from './ui/secciones/Competencia';
@@ -19,7 +20,7 @@ import { Equipo } from './ui/secciones/Equipo';
 import { Fuentes } from './ui/secciones/Fuentes';
 
 const CONTENIDO: Partial<Record<SeccionId, () => JSX.Element>> = {
-  carta: Carta, numeros: Numeros, ubicacion: Ubicacion, competencia: Competencia,
+  carta: Carta, numeros: Numeros, curso: Curso, ubicacion: Ubicacion, competencia: Competencia,
   marketing: Marketing, riesgos: Riesgos, equipo: Equipo, fuentes: Fuentes,
 };
 
@@ -27,7 +28,7 @@ const cargarEscena = () => import('./escena/Escena');
 const Escena = lazy(cargarEscena);
 
 const TITULOS: [SeccionId, string][] = [
-  ['carta', 'Carta'], ['numeros', 'Números'], ['ubicacion', 'Ubicación'], ['competencia', 'Competencia'],
+  ['carta', 'Carta'], ['numeros', 'Números'], ['curso', 'Un curso entero'], ['ubicacion', 'Ubicación'], ['competencia', 'Competencia'],
   ['marketing', 'Marketing'], ['riesgos', 'Riesgos'], ['equipo', 'Equipo'], ['fuentes', 'Fuentes y supuestos'],
 ];
 

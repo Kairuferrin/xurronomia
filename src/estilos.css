@@ -109,3 +109,14 @@ button { font: inherit; cursor: pointer; }
 .mapa-botones button.primario { background: #7a3e1d; color: #f4c27a; }
 .pin-xurro span { display: inline-block; transform: translate(-50%, -100%); white-space: nowrap; background: #7a3e1d; color: #f4c27a;
   font-weight: 700; font-size: 13px; padding: 5px 10px; border-radius: 14px; border: 2px solid #f4c27a; box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+
+.grafico-curso { width: 100%; height: auto; margin: 12px 0 0; }
+.grafico-curso .rejilla { stroke: #e6e1d8; stroke-width: 1; }
+.grafico-curso .eje { font-size: 9px; fill: #777; }
+.grafico-curso .barra-pos { fill: #9cc3ea; } .grafico-curso .barra-neg { fill: var(--rojo); }
+.grafico-curso .linea-acum { fill: none; stroke: #1d4a85; stroke-width: 2; } .grafico-curso .punto-acum { fill: #1d4a85; }
+.curso-cifras { margin: 12px 0 4px; font-size: 13px; }
+.tabla-curso { font-size: 11px; border-collapse: collapse; width: 100%; }
+.tabla-curso th, .tabla-curso td { padding: 3px 5px; text-align: right; border-bottom: 1px solid #eee; white-space: nowrap; }
+.tabla-curso th:first-child, .tabla-curso td:first-child { text-align: left; }
+.tabla-curso td.negativo { color: #a33; }
