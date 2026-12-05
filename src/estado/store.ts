@@ -40,6 +40,7 @@ interface Estado {
   planTicket: number | null;
   planFoodCost: number | null;
   planCanon: number | null;
+  planButano: number | null;
 
   setEscenario(id: EscenarioId): void;
   setEquipo(e: Equipo): void;
@@ -52,7 +53,7 @@ interface Estado {
   abrirSeccion(id: SeccionId | null): void;
   terminarIntro(): void;
   abrirMapa(): void;
-  setPlan(p: { raciones?: number; ticket?: number; foodCost?: number; canon?: number }): void;
+  setPlan(p: { raciones?: number; ticket?: number; foodCost?: number; canon?: number; butano?: number }): void;
 }
 
 // La simulación vive fuera del estado serializable.
@@ -95,8 +96,10 @@ export const useXurro = create<Estado>()((set, get) => {
     planTicket: null,
     planFoodCost: null,
     planCanon: null,
+    planButano: null,
 
-    setEscenario: (escenarioId) => reiniciar({ escenarioId, planRaciones: null, planFoodCost: null, planCanon: null }),
+    setEscenario: (escenarioId) =>
+      reiniciar({ escenarioId, planRaciones: null, planFoodCost: null, planCanon: null, planButano: null }),
     setEquipo: (equipo) => reiniciar({ equipo }),
     setAprendizaje: (aprendizaje) => reiniciar({ aprendizaje }),
     setVelocidad: (v) => {
@@ -140,12 +143,13 @@ export const useXurro = create<Estado>()((set, get) => {
     },
     // Reabre el mapa solo en esta sesión; no borra lo guardado.
     abrirMapa: () => set({ introVista: false, seccion: null }),
-    setPlan: ({ raciones, ticket, foodCost, canon }) =>
+    setPlan: ({ raciones, ticket, foodCost, canon, butano }) =>
       set((s) => ({
         planRaciones: raciones ?? s.planRaciones,
         planTicket: ticket ?? s.planTicket,
         planFoodCost: foodCost ?? s.planFoodCost,
         planCanon: canon ?? s.planCanon,
+        planButano: butano ?? s.planButano,
       })),
   };
 });

@@ -1,23 +1,16 @@
 import { DATOS } from '../datos/datos';
-import { margenPorVenta, puntoEquilibrio } from '../economia/modelo';
 import { useXurro } from '../estado/store';
 import { Etiqueta } from './Etiqueta';
-import { fmtEur, fmtNum } from '../formato';
+import { fmtEur, fmtNum, fmtPct } from '../formato';
 import { capacidadHora } from '../sim/capacidad';
+import { usePlan } from './usePlan';
 
 export function PanelDirecto() {
   const snap = useXurro((s) => s.snapshot);
   const minuto = useXurro((s) => s.minuto);
-  const escenarioId = useXurro((s) => s.escenarioId);
   const equipo = useXurro((s) => s.equipo);
   const aprendizaje = useXurro((s) => s.aprendizaje);
-  const planRaciones = useXurro((s) => s.planRaciones);
-  const planTicket = useXurro((s) => s.planTicket);
-
-  const esc = DATOS.escenarios.find((e) => e.id === escenarioId)!;
-  const objetivo = planRaciones ?? esc.racionesDia.valor;
-  const ticket = planTicket ?? DATOS.negocio.ticketMedio.valor;
-  const equilibrio = puntoEquilibrio(margenPorVenta(ticket));
+  const { esc, raciones: objetivo, ticket, equilibrio } = usePlan();
   const cap = capacidadHora(equipo, { aprendizaje });
   const descuento = DATOS.descuentoFinal.ventanas.some(([a, b]) => minuto >= a && minuto < b);
   const pct = (n: number, d: number) => `${Math.min(100, d > 0 ? (n / d) * 100 : 0)}%`;
@@ -26,7 +19,7 @@ export function PanelDirecto() {
   return (
     <div className="panel panel-directo">
       <h3>Hoy, en directo</h3>
-      {descuento && <p className="aviso">−20 % activo</p>}
+      {descuento && <p className="aviso">−{fmtPct(DATOS.descuentoFinal.pct)} activo</p>}
       <dl className="cifras">
         <dt>Raciones vendidas</dt><dd data-testid="vendidas">{fmtNum(snap.vendidas)}</dd>
         <dt>Ingresos (IVA incl.)</dt><dd>{fmtEur(snap.ingresos, 2)}</dd>

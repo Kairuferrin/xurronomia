@@ -1,28 +1,18 @@
 import { DATOS } from '../../datos/datos';
-import { gastosFijosMes, margenPorVenta, planMensual, puntoEquilibrio } from '../../economia/modelo';
-import { useXurro } from '../../estado/store';
+import { valorPartida } from '../../economia/modelo';
 import { fmtEur, fmtNum, fmtPct } from '../../formato';
 import { Etiqueta } from '../Etiqueta';
 import { PanelQueSiPasaria } from '../PanelQueSiPasaria';
+import { usePlan } from '../usePlan';
 
 const N = DATOS.negocio;
 
 export function Numeros() {
-  const escenarioId = useXurro((s) => s.escenarioId);
-  const planRaciones = useXurro((s) => s.planRaciones);
-  const planTicket = useXurro((s) => s.planTicket);
-  const raciones = planRaciones ?? DATOS.escenarios.find((e) => e.id === escenarioId)!.racionesDia.valor;
-  const ticket = planTicket ?? N.ticketMedio.valor;
-  const planFood = useXurro((s) => s.planFoodCost);
-  const planCanon = useXurro((s) => s.planCanon);
-  const foodCost = planFood ?? N.foodCost.valor;
-  const fijos = gastosFijosMes(planCanon ?? undefined);
+  const { raciones, ticket, foodCost, canon, butano, fijos, margen, equilibrio, plan, extraCosteVenta } = usePlan();
 
   const iva = 1 + N.iva.valor;
   const sinIva = ticket / iva;
   const food = (foodCost * ticket) / iva;
-  const margen = margenPorVenta(ticket, ticket, foodCost);
-  const plan = planMensual(raciones, margen, fijos);
   const totalInv = DATOS.inversion.partidas.reduce((a, p) => a + p.dato.valor, 0);
   const est = DATOS.facultad.estudiantes;
 
@@ -48,7 +38,7 @@ export function Numeros() {
         <tbody>
           {DATOS.gastosFijos.partidas.map((p) => (
             <tr key={p.nombre}>
-              <td>{p.nombre}</td><td>{fmtEur(p.nombre === 'Canon UB' && planCanon !== null ? planCanon : p.dato.valor)}</td><td><Etiqueta fuente={p.dato.fuente} nota={p.dato.nota} /></td>
+              <td>{p.nombre}</td><td>{fmtEur(valorPartida(p.nombre, p.dato.valor, { canon, butano }))}</td><td><Etiqueta fuente={p.dato.fuente} nota={p.dato.nota} /></td>
             </tr>
           ))}
           <tr><th>Total</th><th>{fmtEur(fijos)}</th><td><Etiqueta fuente="derivado" /></td></tr>
@@ -62,12 +52,15 @@ export function Numeros() {
         <li>Food cost ({fmtPct(foodCost)}): −{fmtEur(food, 2)} <Etiqueta fuente={N.foodCost.fuente} nota={N.foodCost.nota} /></li>
         <li>Envase: −{fmtEur(N.envase.valor, 2)} <Etiqueta fuente={N.envase.fuente} /></li>
         <li>Datáfono: −{fmtEur(N.datafono.valor, 2)} <Etiqueta fuente={N.datafono.fuente} /></li>
+        {extraCosteVenta > 0 && (
+          <li>Chocolate y vaso regalados (día de lluvia): −{fmtEur(extraCosteVenta, 2)} <Etiqueta fuente="supuesto" nota="chocolate derivado + vaso supuesto" /></li>
+        )}
         <li><strong>Margen: {fmtEur(margen, 2)}</strong> <Etiqueta fuente="derivado" /></li>
       </ol>
 
       <h3>Punto de equilibrio</h3>
       <p>
-        {fmtEur(fijos)} ÷ ({fmtNum(N.diasMes.valor)} días × {fmtEur(margen, 2)}) = {fmtNum(puntoEquilibrio(margen, fijos))} raciones/día{' '}
+        {fmtEur(fijos)} ÷ ({fmtNum(N.diasMes.valor)} días × {fmtEur(margen, 2)}) = {fmtNum(equilibrio)} raciones/día{' '}
         <Etiqueta fuente="derivado" />
       </p>
 

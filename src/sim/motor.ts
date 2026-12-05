@@ -17,6 +17,8 @@ export interface EstadoSim {
   cola: number[];
   atendiendo: number | null;
   vendidas: number;
+  /** de las vendidas, cuántas con el −20 % de la última media hora */
+  vendidasDescuento: number;
   regalados: number;
   /** solo clientes que pagan y se van por la cola */
   perdidas: number;
@@ -50,7 +52,7 @@ export function crearSimulacion(esc: EscenarioDef, equipo: Equipo, opts: { apren
 
   const st: EstadoSim = {
     minuto: DATOS.horario.diaInicio, cola: [], atendiendo: null,
-    vendidas: 0, regalados: 0, perdidas: 0, ingresos: 0, margen: 0, colaMax: 0,
+    vendidas: 0, vendidasDescuento: 0, regalados: 0, perdidas: 0, ingresos: 0, margen: 0, colaMax: 0,
   };
   let siguiente = 0;          // índice de la próxima llegada
   let finServicio = Infinity; // minuto en que termina el servicio en curso
@@ -71,8 +73,10 @@ export function crearSimulacion(esc: EscenarioDef, equipo: Equipo, opts: { apren
       st.regalados++;
       st.margen -= costeRegalo;
     } else {
-      const cobrado = enVentana(m, ventanas) ? ticket * (1 - pct) : ticket;
+      const descuento = enVentana(m, ventanas);
+      const cobrado = descuento ? ticket * (1 - pct) : ticket;
       st.vendidas++;
+      if (descuento) st.vendidasDescuento++;
       st.ingresos += cobrado;
       st.margen += margenPorVenta(cobrado, ticket) - esc.extraCosteVenta;
     }

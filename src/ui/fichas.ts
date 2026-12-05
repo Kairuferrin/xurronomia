@@ -1,6 +1,6 @@
 import { DATOS } from '../datos/datos';
 import type { Fuente } from '../datos/tipos';
-import { eurHoraSocio, gastosFijosMes, margenPorVenta, planMensual } from '../economia/modelo';
+import { eurHoraSocio, gastosFijosMes, margenPorVenta, planActual } from '../economia/modelo';
 import { fmtEur, fmtNum, fmtPct } from '../formato';
 import { capacidadHora, type Puesto } from '../sim/capacidad';
 import { xurro, type ObjetoId } from '../estado/store';
@@ -80,9 +80,9 @@ export const fichas: Record<ObjetoId, () => Contenido> = {
     texto: `${fmtNum(N.diasMes.valor)} días de apertura al mes, de septiembre a junio.`,
   }),
   equipo: () => {
-    const { equipo, escenarioId } = xurro();
-    const esc = DATOS.escenarios.find((e) => e.id === escenarioId)!;
-    const plan = planMensual(esc.racionesDia.valor, margenPorVenta(N.ticketMedio.valor));
+    const st = xurro();
+    const { equipo } = st;
+    const { esc, plan } = planActual(st);
     const eurH = eurHoraSocio(plan.socioMes, equipo.length);
     return {
       titulo: 'Equipo',
