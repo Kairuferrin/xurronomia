@@ -35,14 +35,14 @@ const escenarios: EscenarioDef[] = [
     clima: 'sol', transeuntesHora: 200, regalos: 0, extraCosteVenta: 0, semilla: 4,
   },
   {
-    id: 'lluvia', nombre: 'Lluvia', racionesDia: d(90, 'supuesto'),
-    razon: 'Pasa menos gente y los bancos están mojados; toldo y oferta de "día de lluvia".',
-    clima: 'lluvia', transeuntesHora: 60, regalos: 0, extraCosteVenta: 0.28, semilla: 5,
+    id: 'lluvia', nombre: 'Lluvia', racionesDia: d(40, 'supuesto', 'informe §8; la entrevista dice que con lluvia no se vende nada, pero en la facultad la gente viene igual a clase'),
+    razon: 'Según la churrería entrevistada, con lluvia no se vende nada. En la facultad la gente viene igual a clase y hay toldo y oferta de "día de lluvia", así que suponemos 40: justo el punto de equilibrio. Es un día suelto, no un mes entero.',
+    clima: 'lluvia', transeuntesHora: 40, regalos: 0, extraCosteVenta: 0.28, semilla: 5,
   },
   {
-    id: 'calor', nombre: 'Calor', racionesDia: d(100, 'supuesto'),
-    razon: 'Menos ganas de frito; lo compensa en parte el churro relleno frío.',
-    clima: 'calor', transeuntesHora: 90, regalos: 0, extraCosteVenta: 0, cartaEspecial: 'temporada', semilla: 6,
+    id: 'calor', nombre: 'Calor', racionesDia: d(70, 'supuesto', 'informe §8; la entrevista dice que con calor la gente no quiere churros'),
+    razon: 'Según la churrería entrevistada, con calor la gente no quiere churros. Lo compensa en parte el churro relleno frío de la carta de temporada. Es un día suelto, no un mes entero.',
+    clima: 'calor', transeuntesHora: 65, regalos: 0, extraCosteVenta: 0, cartaEspecial: 'temporada', semilla: 6,
   },
   {
     id: 'examenes', nombre: 'Exámenes', racionesDia: d(120, 'supuesto'),
@@ -162,6 +162,8 @@ export const DATOS = {
     umbralAbandono: d(10, 'supuesto', 'en la entrevista la gente normalmente no se va de la cola (rambla, sin prisa); en la facultad sí hay hora de clase, por eso se mantiene un umbral'),
     factorAprendizaje: d(1.5, 'supuesto', 'cuánto más lento se va: supuesto. Cuánto dura sí es de la entrevista: al menos 3 meses con alguien que enseñe a menudo; todas las masas son complicadas'),
     pctSinGluten: d(0.05, 'supuesto', 'pendiente de entrevista'),
+    pctPack: d(0.05, 'supuesto', 'parte de los clientes que piden el pack de 18; no hay datos de la mezcla de ventas'),
+    racionesPorPack: d(3, 'derivado', '18 churros ÷ 6 por ración: un pack ocupa la freidora como 3 raciones'),
     factorServicioRegalo: d(1 / 3, 'supuesto', 'un regalo se atiende en un tercio del tiempo de una venta: no hay cobro'),
     factorFreirMultitarea: d(0.5, 'supuesto', 'quien fríe y además cobra o emplata solo atiende la freidora la mitad del tiempo'),
   },
@@ -221,8 +223,10 @@ export const DATOS = {
     { id: 'calor', riesgo: 'Calor', respuesta: 'Carta de temporada.', escenario: 'calor' as EscenarioId, fuente: 'proyecto' as Fuente },
     { id: 'socio', riesgo: 'Que falte un socio', respuesta: 'Turnos y calendario compartido.', fuente: 'proyecto' as Fuente },
     { id: 'gluten', riesgo: 'Contaminación con gluten', respuesta: 'Freidora y utensilios exclusivos; posible sello de la Associació Celíacs de Catalunya.', fuente: 'proyecto' as Fuente },
+    { id: 'gas', riesgo: 'Seguridad del gas (butano)', respuesta: 'La churrería entrevistada no usa butano por seguridad. Lo mantenemos (pasar a eléctrico exigiría un generador mucho mayor o la luz de la facultad) con estas medidas: bombona fuera del remolque y protegida, instalación revisada por un instalador autorizado, ventilación y detector de gas, y seguro que cubra el gas. Falta confirmar que la UB permite butano en el recinto.', coste: { valor: 'pendiente', fuente: 'por-verificar', nota: 'informe §9: coste pendiente' } as Dato<string>, fuente: 'proyecto' as Fuente },
+    { id: 'aprendizaje', riesgo: 'Aprender a hacer churros', respuesta: 'Según la entrevista se tarda al menos 3 meses en aprender, y las masas son lo más difícil. Nos formamos en verano para abrir en septiembre ya entrenados: el lanzamiento no puede coincidir con el aprendizaje (prueba "Lanzamiento" con la casilla de aprendizaje marcada).', escenario: 'lanzamiento' as EscenarioId, coste: { valor: 'pendiente', fuente: 'por-verificar', nota: 'informe §9: coste pendiente' } as Dato<string>, fuente: 'proyecto' as Fuente },
     { id: 'costes', riesgo: 'Que suban el gas o el aceite', respuesta: 'Sliders de butano y food cost en el panel "qué pasaría si…".', fuente: 'supuesto' as Fuente },
-  ] as { id: string; riesgo: string; respuesta: string; escenario?: EscenarioId; fuente: Fuente }[],
+  ] as { id: string; riesgo: string; respuesta: string; escenario?: EscenarioId; coste?: Dato<string>; fuente: Fuente }[],
   marketing: {
     redes: { texto: 'Instagram y TikTok.', fuente: 'proyecto' as Fuente },
     campanas: [

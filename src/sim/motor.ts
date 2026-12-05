@@ -43,6 +43,11 @@ export function crearSimulacion(esc: EscenarioDef, equipo: Equipo, opts: { apren
   const llegadas = generarLlegadas(esc);
   const porId = new Map<number, Llegada>(llegadas.map((l) => [l.id, l]));
   const servicio = capacidad.totalHora > 0 ? 60 / capacidad.totalHora : Infinity;
+  // Un pack ocupa la freidora como varias raciones; la atención sigue siendo una.
+  const racPack = DATOS.capacidad.racionesPorPack.valor;
+  const servicioPack = capacidad.totalHora > 0
+    ? Math.max((60 / capacidad.freidoraHora) * racPack, 60 / capacidad.atencionHora)
+    : Infinity;
   const umbral = DATOS.capacidad.umbralAbandono.valor;
   const ticket = DATOS.negocio.ticketMedio.valor;
   const { pct, ventanas } = DATOS.descuentoFinal;
@@ -62,7 +67,7 @@ export function crearSimulacion(esc: EscenarioDef, equipo: Equipo, opts: { apren
     const id = st.cola.shift()!;
     const l = porId.get(id)!;
     st.atendiendo = id;
-    finServicio = m + (l.tipo === 'regalo' ? servicio * factorRegalo : servicio);
+    finServicio = m + (l.tipo === 'regalo' ? servicio * factorRegalo : l.pack ? servicioPack : servicio);
     ev.push({ tipo: 'empieza', id, minuto: m, regalo: l.tipo === 'regalo' });
   }
 

@@ -34,10 +34,12 @@ describe('DATOS', () => {
     expect(DATOS.curvaHoraria.valores.reduce((a, b) => a + b, 0)).toBe(150);
     expect(DATOS.curvaHoraria.franjas).toHaveLength(DATOS.curvaHoraria.valores.length);
   });
-  it('competidores: 9 directos y 9 indirectos; 7 riesgos; sin crepes', () => {
+  it('competidores: 9 directos y 9 indirectos; 9 riesgos; sin crepes', () => {
     expect(DATOS.competidores.filter((c) => c.tipo === 'directa')).toHaveLength(9);
     expect(DATOS.competidores.filter((c) => c.tipo === 'indirecta')).toHaveLength(9);
-    expect(DATOS.riesgos).toHaveLength(7);
+    expect(DATOS.riesgos).toHaveLength(9);
+    const r = (id: string) => DATOS.escenarios.find((e) => e.id === id)!.racionesDia.valor;
+    expect([r('lluvia'), r('calor')]).toEqual([40, 70]);
     expect(JSON.stringify(DATOS).toLowerCase()).not.toContain('crep');
   });
   it('gastos fijos suman 1700,2', () => {

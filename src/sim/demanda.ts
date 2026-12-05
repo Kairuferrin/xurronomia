@@ -7,6 +7,8 @@ export interface Llegada {
   minuto: number;
   tipo: 'cliente' | 'regalo';
   sinGluten: boolean;
+  /** pide el pack de 18: ocupa la freidora como varias raciones */
+  pack: boolean;
 }
 
 /** Reparte las raciones del día según la curva horaria base (mayor resto). */
@@ -55,6 +57,8 @@ export function generarLlegadas(esc: EscenarioDef, semilla: number = esc.semilla
   const rng = mulberry32(semilla);
   const { minutos, duracionMin, fraccion } = DATOS.oleadas;
   const pSG = DATOS.capacidad.pctSinGluten.valor;
+  const rngPack = mulberry32(semilla + 1000); // flujo aparte: no cambia minutos ni sin gluten
+  const pPack = DATOS.capacidad.pctPack.valor;
   const tmp: Omit<Llegada, 'id'>[] = [];
   const entre = (a: number, b: number) => a + rng() * (b - a);
 
@@ -72,14 +76,14 @@ export function generarLlegadas(esc: EscenarioDef, semilla: number = esc.semilla
         const x = entre(ini, fin - (o - m));
         minuto = x < m ? x : x + (o - m);
       }
-      tmp.push({ minuto, tipo: 'cliente', sinGluten: rng() < pSG });
+      tmp.push({ minuto, tipo: 'cliente', sinGluten: rng() < pSG, pack: rngPack() < pPack });
     }
   });
 
   const vent = DATOS.lanzamiento.ventanas;
   for (let k = 0; k < esc.regalos; k++) {
     const [a, b] = vent[k < Math.ceil(esc.regalos / 2) ? 0 : 1];
-    tmp.push({ minuto: entre(a, b), tipo: 'regalo', sinGluten: rng() < pSG });
+    tmp.push({ minuto: entre(a, b), tipo: 'regalo', sinGluten: rng() < pSG, pack: false });
   }
 
   tmp.sort((x, y) => x.minuto - y.minuto);

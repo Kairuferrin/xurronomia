@@ -35,7 +35,7 @@ const ETIQUETAS: Record<string, string> = {
   pctSinGluten: 'pedidos sin gluten', factorServicioRegalo: 'tiempo de atención de un regalo',
   factorFreirMultitarea: 'tiempo en la freidora si también cobra o emplata', xrn: 'Cotización XRN',
   dip: 'descuento del dip', embudo: 'Embudo de demanda', presentes: 'presentes un día lectivo',
-  pasan: 'pasan por el remolque', compran: 'compran',
+  pasan: 'pasan por el remolque', compran: 'compran', pctPack: 'clientes que piden el pack de 18',
 };
 
 type Formato = (v: number) => string;
@@ -49,7 +49,7 @@ const FORMATOS: Record<string, Formato> = {
   segCobrar: (v) => `${fmtNum(v)} s`, segEmplatar: (v) => `${fmtNum(v)} s`, factorApoyo: veces, maxDentro: num,
   umbralAbandono: (v) => `${fmtNum(v)} personas`, factorAprendizaje: veces, pctSinGluten: fmtPct,
   factorServicioRegalo: (v) => `${fmtPct(v)} del de una venta`, factorFreirMultitarea: fmtPct, estudiantes: num,
-  presentes: fmtPct, pasan: fmtPct, compran: fmtPct,
+  presentes: fmtPct, pasan: fmtPct, compran: fmtPct, pctPack: fmtPct,
   dip: fmtPct, precio: eur2,
 };
 

@@ -33,10 +33,11 @@ describe('secciones de lectura', () => {
     expect(container.textContent).not.toMatch(/crep/i);
   });
 
-  it('Riesgos: 7 riesgos y el botón de escenario cierra la sección', async () => {
+  it('Riesgos: 9 riesgos y el botón de escenario cierra la sección', async () => {
     const user = userEvent.setup();
     const { container } = render(<Riesgos />);
-    expect(screen.getAllByRole('listitem')).toHaveLength(7);
+    expect(screen.getAllByRole('listitem')).toHaveLength(9);
+    expect(screen.getAllByText(/Coste: pendiente/)).toHaveLength(2);
     expect(container.textContent).not.toMatch(/crep/i);
     xurro().abrirSeccion('riesgos');
     await user.click(screen.getByRole('button', { name: /Ver escenario: Lluvia/ }));

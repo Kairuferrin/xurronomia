@@ -13,6 +13,7 @@ export function Riesgos() {
           <li key={r.id}>
             <h3>{r.riesgo}</h3>
             <p>{r.respuesta} <Etiqueta fuente={r.fuente} /></p>
+            {r.coste && <p className="nota">Coste: {r.coste.valor} <Etiqueta fuente={r.coste.fuente} nota={r.coste.nota} /></p>}
             {esc && (
               <button type="button" onClick={() => { setEscenario(esc.id); abrir(null); }}>
                 Ver escenario: {esc.nombre}

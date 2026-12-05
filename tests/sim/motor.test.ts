@@ -96,4 +96,20 @@ describe('crearSimulacion', () => {
     s.estado().cola.push(999);
     expect(s.estado().cola).not.toContain(999);
   });
+  it('un pack de 18 ocupa la freidora como 3 raciones', () => {
+    const pct = DATOS.capacidad.pctPack;
+    const antes = pct.valor;
+    try {
+      pct.valor = 0;
+      const sin = crearSimulacion(esc('mucha-afluencia'), equipoPorDefecto(2));
+      sin.avanzar(DATOS.horario.diaFin);
+      pct.valor = 1;
+      const con = crearSimulacion(esc('mucha-afluencia'), equipoPorDefecto(2));
+      con.avanzar(DATOS.horario.diaFin);
+      expect(con.estado().perdidas).toBeGreaterThan(sin.estado().perdidas);
+      expect(con.estado().colaMax).toBeGreaterThanOrEqual(sin.estado().colaMax);
+    } finally {
+      pct.valor = antes;
+    }
+  });
 });
