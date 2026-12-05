@@ -5,7 +5,7 @@ import { estaAbierto, useXurro } from '../estado/store';
 import { ambiente } from './Clima';
 import { Bombona, Caja, Freidoras, Generador, Pizarra } from './Equipo';
 import { BASE, E, L, TOP, VX, VY0, VY1, W } from './puntos';
-import { lamas, rayas, rotulo, useTextura } from './rotulos';
+import { ilustracionChurros, lamas, rayas, rotulo, useTextura } from './rotulos';
 
 export { PUNTOS } from './puntos';
 
@@ -13,6 +13,7 @@ const CREMA = '#f4e3c3';
 const MARRON = '#7a3e1d';
 const CHOCOLATE = '#5a2d14';
 const NEUMATICO = '#2b2725';
+const ROJO = '#c0392b';
 
 function Caja3({ p, s, color, sombra = true }: {
   p: [number, number, number]; s: [number, number, number]; color: string; sombra?: boolean;
@@ -41,8 +42,8 @@ function Carroceria() {
       {[-1, 1].map((s) => (
         <Caja3 key={s} p={[s * (L / 2 + VX) / 2, (VY0 + VY1) / 2, zf]} s={[L / 2 - VX, VY1 - VY0, E]} color={CREMA} />
       ))}
-      {/* bordes marrones: techo, faldón y aristas */}
-      <Caja3 p={[0, TOP + 0.05, 0]} s={[L + 0.12, 0.1, W + 0.12]} color={MARRON} />
+      {/* bordes marrones: alero del techo, faldón y aristas */}
+      <Caja3 p={[0, TOP + 0.03, 0]} s={[L + 0.14, 0.06, W + 0.14]} color={MARRON} />
       <Caja3 p={[0, BASE + 0.09, 0]} s={[L + 0.03, 0.18, W + 0.03]} color={MARRON} />
       {[-1, 1].flatMap((sx) => [-1, 1].map((sz) => (
         <Caja3 key={`${sx}${sz}`} p={[sx * (L / 2), yc, sz * (W / 2)]} s={[0.08, 2, 0.08]} color={MARRON} />
@@ -56,6 +57,57 @@ function Carroceria() {
       <Caja3 p={[0, VY0 + 0.02, W / 2 + 0.1]} s={[2 * VX + 0.1, 0.05, 0.5]} color={CHOCOLATE} />
       {/* puerta lateral (+X) */}
       <Caja3 p={[L / 2 + 0.005, BASE + 0.95, -0.45]} s={[0.02, 1.75, 0.75]} color="#ead4ae" sombra={false} />
+    </group>
+  );
+}
+
+/** Techo abombado, franja de color y faldón oscuro: aire de remolque clásico. */
+function Acabados() {
+  const zf = W / 2 + 0.012;
+  const xf = L / 2 + 0.012;
+  const yFaldon = (BASE + 0.2 + VY0 - 0.12) / 2;
+  const hFaldon = VY0 - 0.12 - (BASE + 0.2);
+  return (
+    <group>
+      <mesh position={[0, TOP + 0.06, 0]} rotation={[0, 0, Math.PI / 2]} scale={[0.24, 1, 1]} castShadow receiveShadow>
+        <cylinderGeometry args={[W / 2 + 0.07, W / 2 + 0.07, L + 0.14, 28, 1, false, 0, Math.PI]} />
+        <meshStandardMaterial color={CREMA} side={THREE.DoubleSide} />
+      </mesh>
+      {/* faldón marrón y franja roja en los cuatro lados (la ventanilla queda encima) */}
+      <Caja3 p={[0, yFaldon, zf]} s={[L, hFaldon, 0.01]} color={CHOCOLATE} sombra={false} />
+      <Caja3 p={[0, yFaldon, -zf]} s={[L, hFaldon, 0.01]} color={CHOCOLATE} sombra={false} />
+      <Caja3 p={[-xf, yFaldon, 0]} s={[0.01, hFaldon, W]} color={CHOCOLATE} sombra={false} />
+      <Caja3 p={[xf, yFaldon, 0.55]} s={[0.01, hFaldon, 0.9]} color={CHOCOLATE} sombra={false} />
+      <Caja3 p={[0, VY0 - 0.08, zf + 0.002]} s={[L, 0.07, 0.012]} color={ROJO} sombra={false} />
+      <Caja3 p={[0, VY0 - 0.08, -zf - 0.002]} s={[L, 0.07, 0.012]} color={ROJO} sombra={false} />
+      <Caja3 p={[-xf - 0.002, VY0 - 0.08, 0]} s={[0.012, 0.07, W]} color={ROJO} sombra={false} />
+      <Caja3 p={[xf + 0.002, VY0 - 0.08, 0.55]} s={[0.012, 0.07, 0.9]} color={ROJO} sombra={false} />
+    </group>
+  );
+}
+
+/** Guirnalda de bombillas en el borde del techo, encendida cuando está abierto. */
+function Guirnalda() {
+  const abierto = useXurro((s) => estaAbierto(s.minuto));
+  const n = 11;
+  const colores = ['#ffd27a', '#ffb3a0', '#fff1c1'];
+  return (
+    <group>
+      {Array.from({ length: n }, (_, i) => {
+        const t = i / (n - 1);
+        const x = -L / 2 + 0.1 + t * (L - 0.2);
+        const caida = 0.07 * Math.sin(((t * (n - 1)) % 2) * (Math.PI / 2)); // pequeña comba entre puntos
+        return (
+          <mesh key={i} position={[x, TOP - 0.1 - caida, W / 2 + 0.1]}>
+            <sphereGeometry args={[0.045, 10, 8]} />
+            <meshStandardMaterial color={colores[i % 3]} emissive={colores[i % 3]} emissiveIntensity={abierto ? 1.4 : 0.05} />
+          </mesh>
+        );
+      })}
+      <mesh position={[0, TOP - 0.08, W / 2 + 0.1]}>
+        <boxGeometry args={[L - 0.2, 0.01, 0.01]} />
+        <meshStandardMaterial color="#3a3330" />
+      </mesh>
     </group>
   );
 }
@@ -153,10 +205,10 @@ function Rotulos() {
   const grande = useTextura(() => rotulo([{ texto: 'XURRONOMÍA', tam: 0.62, color: CREMA, peso: 900 }], {
     ancho: 1024, alto: 192, fondo: MARRON, borde: CREMA,
   }));
-  const lateral = useTextura(() => rotulo([
-    { texto: 'XURRONOMÍA', tam: 0.42, color: MARRON, peso: 900 },
-    { texto: 'churros · xocolata', tam: 0.22, color: '#c0392b', peso: 600 },
-  ], { ancho: 1024, alto: 256 }));
+  const lateral = useTextura(ilustracionChurros);
+  const frontal = useTextura(() => rotulo([
+    { texto: 'CHURROS · XOCOLATA · SENSE GLUTEN', tam: 0.5, color: CREMA, peso: 800 },
+  ], { ancho: 1024, alto: 96 }));
   return (
     <group>
       <group position={[0, TOP + 0.5, 0.2]}>
@@ -174,12 +226,18 @@ function Rotulos() {
         </mesh>
         {[-1.2, 1.2].map((x) => <Caja3 key={x} p={[x, -0.35, 0]} s={[0.05, 0.25, 0.05]} color={CHOCOLATE} />)}
       </group>
+      {/* paneles ilustrados en los laterales (en +X, junto a la puerta) */}
       {[-1, 1].map((s) => (
-        <mesh key={s} position={[s * (L / 2 + 0.006), BASE + 1.45, 0.45]} rotation={[0, s * Math.PI / 2, 0]}>
-          <planeGeometry args={[1.0, 0.25]} />
-          <meshStandardMaterial map={lateral} transparent />
+        <mesh key={s} position={[s * (L / 2 + 0.02), (VY0 + TOP) / 2 + 0.05, s > 0 ? 0.52 : 0]} rotation={[0, s * Math.PI / 2, 0]}>
+          <planeGeometry args={s > 0 ? [0.9, 0.56] : [1.5, 0.94]} />
+          <meshStandardMaterial map={lateral} />
         </mesh>
       ))}
+      {/* frase bajo el mostrador */}
+      <mesh position={[0, (BASE + 0.2 + VY0 - 0.12) / 2, W / 2 + 0.02]}>
+        <planeGeometry args={[2.6, 0.24]} />
+        <meshStandardMaterial map={frontal} transparent />
+      </mesh>
     </group>
   );
 }
@@ -216,6 +274,8 @@ export function Remolque() {
     <group>
       <Chasis />
       <Carroceria />
+      <Acabados />
+      <Guirnalda />
       <Toldo />
       <Rotulos />
       <Persiana />

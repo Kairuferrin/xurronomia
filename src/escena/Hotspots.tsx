@@ -7,21 +7,22 @@ import { useXurro, xurro, type ObjetoId } from '../estado/store';
 import { DATOS } from '../datos/datos';
 import { fichas } from '../ui/fichas';
 import { PUNTO_BAR } from './Edificios';
-import { PUNTOS, TOP, VY0 } from './puntos';
+import { BASE, L, PUNTOS, VY0 } from './puntos';
 
 const v = (p: Vector3, dy = 0) => new Vector3(p.x, p.y + dy, p.z);
 
 /** Posición de cada marcador y punto al que se acerca la cámara. */
 const HOTSPOTS: Record<ObjetoId, Vector3> = {
-  freidora: v(PUNTOS.freidora, 0.45),
-  'freidora-sg': v(PUNTOS.freidoraSG, 0.45),
+  // Los marcadores del remolque quedan dentro de la ventanilla o en el lateral, para no tapar el rótulo del techo.
+  freidora: v(PUNTOS.freidora, 0.2),
+  'freidora-sg': v(PUNTOS.freidoraSG, 0.2),
   pizarra: v(PUNTOS.pizarra, 1.9),
-  caja: v(PUNTOS.caja, 0.35),
-  remolque: new Vector3(0, TOP + 0.5, -0.4),
+  caja: v(PUNTOS.caja, 0.3),
+  remolque: new Vector3(L / 2 + 0.08, BASE + 0.55, 0.55),
   bombona: v(PUNTOS.bombona, 1.2),
-  equipo: v(PUNTOS.personal[1], 1.9),
+  equipo: v(PUNTOS.personal[1], 1.25),
   'vaso-qr': new Vector3(-0.6, VY0 + 0.4, 1.15),
-  toldo: v(PUNTOS.toldo, 0.45),
+  toldo: new Vector3(PUNTOS.toldo.x - 1.1, PUNTOS.toldo.y - 0.15, PUNTOS.toldo.z + 0.4),
   'bar-facultad': v(PUNTO_BAR, 3),
 };
 

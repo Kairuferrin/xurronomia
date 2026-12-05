@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it } from 'vitest';
+import { cleanup, render, screen } from '@testing-library/react';
 import { DATOS } from '../../src/datos/datos';
 import { diasDelMes, simularCurso, TIPOS } from '../../src/economia/curso';
 import { Curso } from '../../src/ui/secciones/Curso';
 
 describe('curso entero', () => {
+  afterEach(cleanup);
   it('cada mes tiene 20 días lectivos y la lluvia sale de AEMET × 20/30', () => {
     for (const m of DATOS.curso.meses) {
       const d = diasDelMes(m);
@@ -33,5 +34,15 @@ describe('curso entero', () => {
     expect(screen.getByTestId('curso-recuperacion')).toHaveTextContent(/meses lectivos/);
     expect(screen.getAllByRole('row')).toHaveLength(11);
     expect(screen.getByRole('img', { name: /Beneficio de cada mes/ })).toBeInTheDocument();
+  });
+  it('2 y 3 por turno venden lo mismo (límite: la freidora) y la sección lo explica; baja el €/hora', async () => {
+    const { default: userEvent } = await import('@testing-library/user-event');
+    const user = userEvent.setup();
+    expect(simularCurso({ personas: 3 }).beneficio).toBeCloseTo(simularCurso({ personas: 2 }).beneficio, 6);
+    render(<Curso />);
+    expect(screen.getByTestId('curso-aviso-personas')).toHaveTextContent(/freidora/);
+    const antes = screen.getByTestId('curso-eurhora').textContent;
+    await user.click(screen.getByRole('button', { name: '3 por turno' }));
+    expect(screen.getByTestId('curso-eurhora').textContent).not.toBe(antes);
   });
 });

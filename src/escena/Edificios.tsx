@@ -44,11 +44,18 @@ function Placa({ texto, ancho, alto, fondo, color, position, rotY }: {
   const tex = useTextura(() => rotulo([{ texto, tam: 0.62, color, peso: 800 }], {
     ancho: Math.round(256 * (ancho / alto)), alto: 256, fondo,
   }));
+  // Va separada de la fachada (las ventanas sobresalen 0,09 m) y con un marco detrás que las tapa.
   return (
-    <mesh position={position} rotation={[0, rotY, 0]}>
-      <planeGeometry args={[ancho, alto]} />
-      <meshStandardMaterial map={tex} roughness={0.7} />
-    </mesh>
+    <group position={position} rotation={[0, rotY, 0]}>
+      <mesh position={[0, 0, 0.16]} castShadow>
+        <boxGeometry args={[ancho + 0.24, alto + 0.24, 0.12]} />
+        <meshStandardMaterial color="#3b1d0d" roughness={0.8} />
+      </mesh>
+      <mesh position={[0, 0, 0.225]}>
+        <planeGeometry args={[ancho, alto]} />
+        <meshStandardMaterial map={tex} roughness={0.7} />
+      </mesh>
+    </group>
   );
 }
 
@@ -107,9 +114,9 @@ function Edificio({ numero, x, lado, plantas, children }: PropsEdificio) {
         </mesh>
       ))}
       <Placa texto={numero} ancho={4.2} alto={1.6} fondo="#5a2d14" color="#f4e3c3"
-        position={[fx + lado * 0.08, alto - 1.3, -4]} rotY={rotPlaza} />
+        position={[fx, alto - 1.3, -4]} rotY={rotPlaza} />
       <Placa texto={numero} ancho={3.2} alto={1.2} fondo="#5a2d14" color="#f4e3c3"
-        position={[0, alto - 1.2, FONDO / 2 + 0.08]} rotY={0} />
+        position={[0, alto - 1.2, FONDO / 2]} rotY={0} />
       {children}
     </group>
   );

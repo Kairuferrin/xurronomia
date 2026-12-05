@@ -16,7 +16,7 @@ import { Sol } from './Sol';
 /** Punto al que mira la cámara: entre el remolque y la cola, para que quepan los dos. */
 const OBJETIVO: [number, number, number] = [-1, 1.2, 3.5];
 /** En vertical (móvil) se mira más al remolque: la pantalla es estrecha y la cola sale hacia la cámara. */
-const OBJETIVO_VERTICAL: [number, number, number] = [-0.3, 1, 2.2];
+const OBJETIVO_VERTICAL: [number, number, number] = [-0.3, 2.2, 2.2];
 
 interface Encuadre { objetivo: [number, number, number]; pos: [number, number, number]; fov: number }
 
@@ -26,13 +26,14 @@ export function encuadre(w: number, h: number): Encuadre {
   // Vista 3/4 desde el lado +X (≈55° desde +Z respecto al objetivo): la cola, que sale hacia +Z, se ve de perfil.
   // Sin pasar de x ≈ 16 para no meter la cámara en el edificio del 696.
   if (aspecto >= 1.2) return { objetivo: OBJETIVO, pos: [14, 11, 14], fov: 50 };
-  if (aspecto >= 0.8) return { objetivo: OBJETIVO, pos: [13, 9, 13.5], fov: 42 };
-  // Vertical: más apertura y más distancia para que el remolque quepa a lo ancho.
+  // Casi cuadrada o vertical: se mira al remolque y se baja un poco el objetivo para que el rótulo
+  // quede en el centro, lejos de los paneles de las esquinas superiores.
   const [ox, oy, oz] = OBJETIVO_VERTICAL;
   const dir = [0.62, 0.5, 0.6];
   const n = Math.hypot(...dir);
-  const dist = Math.min(26, 11 / Math.max(aspecto, 0.4));
-  return { objetivo: OBJETIVO_VERTICAL, pos: [ox + (dir[0] / n) * dist, oy + (dir[1] / n) * dist, oz + (dir[2] / n) * dist], fov: 55 };
+  const dist = aspecto >= 0.8 ? 17 : Math.min(26, 11 / Math.max(aspecto, 0.4));
+  const fov = aspecto >= 0.8 ? 46 : 55;
+  return { objetivo: OBJETIVO_VERTICAL, pos: [ox + (dir[0] / n) * dist, oy + (dir[1] / n) * dist, oz + (dir[2] / n) * dist], fov };
 }
 
 function CamaraInicial({ e }: { e: Encuadre }) {

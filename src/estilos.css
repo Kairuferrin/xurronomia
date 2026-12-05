@@ -77,7 +77,7 @@ button { font: inherit; cursor: pointer; }
   .seccion { top: var(--barra); left: 0; width: 100%; }
 }
 
-.hotspot { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #fff; background: #2e86de; color: #fff; font-size: 18px; line-height: 1; padding: 0;
+.hotspot { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; background: #2e86de; color: #fff; font-size: 16px; line-height: 1; padding: 0;
   box-shadow: 0 0 0 0 rgba(46, 134, 222, 0.6); animation: pulso 1.8s infinite; touch-action: manipulation; }
 .hotspot.activo { background: var(--oscuro); animation: none; }
 @keyframes pulso { 70% { box-shadow: 0 0 0 12px rgba(46, 134, 222, 0); } 100% { box-shadow: 0 0 0 0 rgba(46, 134, 222, 0); } }
@@ -134,3 +134,4 @@ button { font: inherit; cursor: pointer; }
   .visita { left: 0; right: 0; bottom: 0; width: auto; border-radius: 14px 14px 0 0; max-height: 45vh; overflow-y: auto; }
   .boton-visita { padding: 6px 8px; font-size: 11px; }
 }
+.aviso-suave { background: #fff6e2; border-left: 3px solid var(--ambar); padding: 6px 10px; margin: 8px 0; font-size: 12px; border-radius: 4px; }

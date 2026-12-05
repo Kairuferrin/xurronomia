@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import { DATOS } from '../../datos/datos';
 import { simularCurso, TIPOS, type TipoDia } from '../../economia/curso';
+import { eurHoraSocio } from '../../economia/modelo';
+import { capacidadHora, equipoPorDefecto } from '../../sim/capacidad';
 import { fmtEur, fmtNum, fmtPct } from '../../formato';
 import { Etiqueta } from '../Etiqueta';
 
@@ -49,6 +51,10 @@ export function Curso() {
   const N = DATOS.negocio;
   const C = DATOS.curso;
   const diferencia = c.beneficio - c.beneficioPlan;
+  const eurHora = eurHoraSocio(c.socio / c.meses.length, personas);
+  const cap2 = capacidadHora(equipoPorDefecto(2));
+  const cap3 = capacidadHora(equipoPorDefecto(3));
+  const mismaCapacidad = Math.abs(cap2.totalHora - cap3.totalHora) < 1e-9;
 
   return (
     <div className="curso">
@@ -60,6 +66,13 @@ export function Curso() {
         <button type="button" className={personas === 2 ? 'activo' : ''} aria-pressed={personas === 2} onClick={() => setPersonas(2)}>2 por turno</button>
         <button type="button" className={personas === 3 ? 'activo' : ''} aria-pressed={personas === 3} onClick={() => setPersonas(3)}>3 por turno</button>
       </div>
+      {mismaCapacidad && (
+        <p className="aviso-suave" data-testid="curso-aviso-personas">
+          Con 2 o 3 por turno se vende lo mismo: el límite es la freidora (unas {fmtNum(cap2.freidoraHora)} raciones/hora), no la caja.
+          La tercera persona no añade ventas; solo reparte las mismas ganancias entre más horas, así que baja el €/hora de cada socio.
+          Para vender más haría falta una segunda freidora (inversión no presupuestada).
+        </p>
+      )}
       <label className="casilla">
         <input type="checkbox" checked={formacion} onChange={(e) => setFormacion(e.target.checked)} /> Nos formamos en verano (si no, de septiembre a noviembre vamos más lentos){' '}
         <Etiqueta fuente={C.mesesAprendizaje.fuente} nota={C.mesesAprendizaje.nota} />
@@ -71,6 +84,7 @@ export function Curso() {
         <dt>Diferencia</dt><dd data-testid="curso-diferencia">{fmtEur(diferencia)} ({fmtPct(diferencia / c.beneficioPlan)})</dd>
         <dt>Al inversor ({fmtPct(N.partInversor.valor)})</dt><dd>{fmtEur(c.inversor)}</dd>
         <dt>A cada socio</dt><dd>{fmtEur(c.socio)}</dd>
+        <dt>€/hora de cada socio</dt><dd data-testid="curso-eurhora">{fmtEur(eurHora, 2)}/h</dd>
         <dt>Ventas perdidas por colas</dt><dd>{fmtNum(c.perdidas)}</dd>
         <dt>El inversor recupera sus {fmtEur(N.inversionInversor.valor)}</dt>
         <dd data-testid="curso-recuperacion">
