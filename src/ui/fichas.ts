@@ -24,10 +24,10 @@ export const fichas: Record<ObjetoId, () => Contenido> = {
         { etiqueta: 'Precio', valor: fmtEur(N.fogon.valor), fuente: N.fogon.fuente, nota: N.fogon.nota },
         { etiqueta: 'Churros por carga', valor: fmtNum(C.churrosPorCarga.valor), fuente: C.churrosPorCarga.fuente, nota: C.churrosPorCarga.nota },
         { etiqueta: 'Minutos por carga', valor: fmtNum(C.minPorCarga.valor), fuente: C.minPorCarga.fuente, nota: C.minPorCarga.nota },
-        { etiqueta: 'Capacidad de la freidora', valor: `${fmtNum(cap.freidoraHora)} raciones/h`, fuente: 'derivado', nota: 'depende de los supuestos pendientes de entrevista' },
+        { etiqueta: 'Capacidad de la freidora', valor: `${fmtNum(cap.freidoraHora)} raciones/h`, fuente: 'derivado', nota: 'carga y minutos de la entrevista; churros por ración y sin gluten, supuestos' },
         { etiqueta: 'Cuello de botella ahora', valor: cap.cuello === 'freidora' ? 'la freidora' : 'cobrar y emplatar', fuente: 'derivado' },
       ],
-      texto: 'Aceite y capacidad: pendiente de entrevista con la churrería de temporada.',
+      texto: 'Según la entrevista, con una cambrera de 1 kg salen 20–30 churros y cada carga tarda 5 min. Con una sola freidora para churros normales (la sin gluten no se puede compartir), la freidora es el cuello de botella: poner más gente a cobrar no sube la capacidad. La churrería entrevistada pone a dos personas friendo en hora punta. Ojo: ellos trabajan todo eléctrico y no usan butano; el plan usa fogón de butano.',
     };
   },
   'freidora-sg': () => ({

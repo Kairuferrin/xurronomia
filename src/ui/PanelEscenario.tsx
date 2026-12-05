@@ -53,7 +53,7 @@ export function PanelEscenario() {
       </div>
       <label className="casilla">
         <input type="checkbox" checked={aprendizaje} onChange={(e) => s().setAprendizaje(e.target.checked)} />
-        primeras semanas (aprendizaje)
+        primeros 3 meses (aprendizaje)
       </label>
     </div>
   );

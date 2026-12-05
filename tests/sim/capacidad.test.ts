@@ -12,24 +12,26 @@ describe('equipoPorDefecto', () => {
 });
 
 describe('capacidadHora', () => {
-  it('2 personas: cuello en atención', () => {
+  it('2 personas: con cargas de 5 min el cuello es la freidora', () => {
     const c2 = capacidadHora(equipoPorDefecto(2));
     expect(c2.atencionHora).toBeCloseTo(72, 1);
-    expect(c2.freidoraHora).toBeCloseTo(84.2, 1);
-    expect(c2.totalHora).toBeCloseTo(72, 1);
-    expect(c2.cuello).toBe('atencion');
+    expect(c2.freidoraHora).toBeCloseTo(50.5, 1);
+    expect(c2.totalHora).toBeCloseTo(50.5, 1);
+    expect(c2.cuello).toBe('freidora');
   });
   it('1 persona: la freidora a medias es el cuello', () => {
     const c1 = capacidadHora(equipoPorDefecto(1));
-    expect(c1.freidoraHora).toBeCloseTo(42.1, 1);
+    expect(c1.freidoraHora).toBeCloseTo(25.3, 1);
     expect(c1.cuello).toBe('freidora');
   });
   it('3 y 4 personas', () => {
-    expect(capacidadHora(equipoPorDefecto(3)).totalHora).toBeCloseTo(84.2, 1);
+    // una sola freidora: más personas no suben la capacidad
+    expect(capacidadHora(equipoPorDefecto(3)).totalHora).toBeCloseTo(50.5, 1);
+    expect(capacidadHora(equipoPorDefecto(4)).totalHora).toBeCloseTo(50.5, 1);
     expect(capacidadHora(equipoPorDefecto(4)).atencionHora).toBeCloseTo(150, 0);
   });
   it('aprendizaje ×1,5 en todos los tiempos', () => {
-    expect(capacidadHora(equipoPorDefecto(2), { aprendizaje: true }).totalHora).toBeCloseTo(48, 1);
+    expect(capacidadHora(equipoPorDefecto(2), { aprendizaje: true }).totalHora).toBeCloseTo(33.7, 1);
   });
   it('sin nadie que fría la capacidad es 0', () => {
     const c = capacidadHora([['cobrar', 'emplatar']]);

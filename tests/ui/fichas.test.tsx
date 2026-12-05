@@ -28,7 +28,8 @@ describe('fichas', () => {
   });
   it('toldo y freidora', () => {
     expect(fichas.toldo().texto).toMatch(/chocolate gratis/);
-    expect(fichas.freidora().filas.some((f) => /pendiente de entrevista/.test(f.nota ?? ''))).toBe(true);
+    expect(fichas.freidora().filas.some((f) => f.fuente === 'entrevista')).toBe(true);
+    expect(fichas.freidora().texto).toMatch(/cuello de botella/);
   });
   it('bar de la facultad: precio pendiente', () => {
     expect(fichas['bar-facultad']().filas.some((f) => f.valor === 'pendiente')).toBe(true);

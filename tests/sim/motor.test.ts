@@ -75,7 +75,7 @@ describe('crearSimulacion', () => {
   it('avanza por pasos y no retrocede', () => {
     const s = crearSimulacion(esc('normal'), equipoPorDefecto(2));
     expect(s.esperadas).toBe(150);
-    expect(s.capacidad.totalHora).toBeCloseTo(72, 1);
+    expect(s.capacidad.totalHora).toBeCloseTo(50.5, 1);
     const ev = s.avanzar(495);
     expect(ev.some((e) => e.tipo === 'llega')).toBe(true);
     expect(s.estado().minuto).toBe(495);

@@ -14,7 +14,7 @@ const LEYENDA: [Fuente, string][] = [
 ];
 
 const PENDIENTES = [
-  'Entrevista a la churrería de temporada: capacidad, tiempos, personas por puesto, curva por horas, efecto de la lluvia y el calor, umbral de abandono, butano, permisos y canon.',
+  'Segunda ronda con la churrería: cuánto tarda hacer la masa del día, potencia de la freidora eléctrica y del generador, consumo eléctrico, permisos y canon.',
   'Medición propia con cronómetro (en casa o en la churrería en hora punta).',
   'Trabajo de campo de precios de la competencia directa.',
   'Confirmar en Google Maps que no hay ninguna churrería cerca.',
@@ -31,7 +31,7 @@ const ETIQUETAS: Record<string, string> = {
   costeRegalo: 'coste por churro regalado', churrosPorCarga: 'churros por carga', minPorCarga: 'minutos por carga',
   churrosPorRacion: 'churros por ración', segCobrar: 'tiempo de cobrar', segEmplatar: 'tiempo de emplatar',
   factorApoyo: 'tiempos con persona de apoyo', maxDentro: 'personas como máximo dentro del remolque',
-  umbralAbandono: 'cola a partir de la cual la gente se va', factorAprendizaje: 'tiempos las primeras semanas',
+  umbralAbandono: 'cola a partir de la cual la gente se va', factorAprendizaje: 'tiempos los primeros 3 meses',
   pctSinGluten: 'pedidos sin gluten', factorServicioRegalo: 'tiempo de atención de un regalo',
   factorFreirMultitarea: 'tiempo en la freidora si también cobra o emplata', xrn: 'Cotización XRN',
   dip: 'descuento del dip', embudo: 'Embudo de demanda', presentes: 'presentes un día lectivo',
@@ -111,6 +111,16 @@ export function Fuentes() {
       <dl>
         {LEYENDA.map(([f, t]) => (
           <div key={f}><dt><Etiqueta fuente={f} /></dt><dd>{t}</dd></div>
+        ))}
+      </dl>
+      <h3>Entrevista a una churrería real ({DATOS.entrevista.fecha})</h3>
+      <p>
+        {DATOS.entrevista.quien.charAt(0).toUpperCase() + DATOS.entrevista.quien.slice(1)} <Etiqueta fuente={DATOS.entrevista.fuente} />.
+        Sus respuestas se usan donde encajan con un remolque en la facultad; donde el contexto cambia (una rambla no tiene cambios de clase) se indica en la nota del dato.
+      </p>
+      <dl className="entrevista" data-testid="entrevista">
+        {DATOS.entrevista.respuestas.map((r) => (
+          <div key={r.tema}><dt>{r.tema}</dt><dd>{r.texto}</dd></div>
         ))}
       </dl>
       <h3>Datos pendientes</h3>

@@ -23,7 +23,7 @@ describe('PanelQueSiPasaria', () => {
     fireEvent.change(rac, { target: { value: '0' } });
     expect(screen.getByTestId('recuperacion')).toHaveTextContent('No recupera la inversión');
     fireEvent.change(rac, { target: { value: '600' } });
-    expect(screen.getByText(/con este equipo, el máximo es 540/i)).toBeInTheDocument();
+    expect(screen.getByText(/con este equipo, el máximo es 379/i)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Ticket medio'), { target: { value: '3' } });
     expect(screen.getByTestId('margen')).toHaveTextContent('1,98 €');
   });

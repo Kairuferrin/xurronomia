@@ -51,7 +51,8 @@ describe('secciones de lectura', () => {
     expect(container.textContent).toMatch(/Qamarero/);
     expect(container.textContent).toMatch(/Wallapop/);
     expect(container.textContent).toMatch(/Informe de Gestió 2023/);
-    expect(container.textContent).toMatch(/pendiente de entrevista/);
+    expect(container.textContent).toMatch(/pendiente de entrevista|Segunda ronda/);
+    expect(screen.getByTestId('entrevista')).toHaveTextContent(/cambrera de 1 kg/);
   });
 
   it('Carta: precios de lista y −5 % UB solo informativo', () => {
