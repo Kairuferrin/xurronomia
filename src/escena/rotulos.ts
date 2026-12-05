@@ -131,7 +131,7 @@ function redondeado(g: CanvasRenderingContext2D, x: number, y: number, w: number
   else g.rect(x, y, w, h);
 }
 
-/** Panel lateral del remolque: taza de chocolate con churros y la marca. */
+/** Panel lateral del remolque: el monograma «X» (dos churros cruzados) y la marca. */
 export function ilustracionChurros(): THREE.CanvasTexture {
   const c = document.createElement('canvas');
   c.width = 640;
@@ -147,51 +147,34 @@ export function ilustracionChurros(): THREE.CanvasTexture {
   g.strokeStyle = '#7a3e1d';
   g.stroke();
 
-  // churros (detrás de la taza), inclinados en abanico
-  const churro = (x: number, y: number, ang: number, largo: number) => {
+  // monograma: dos churros cruzados forman la «X» sobre un círculo chocolate (logo, concepto B)
+  const churro = (ang: number) => {
     g.save();
-    g.translate(x, y);
+    g.translate(195, 200);
     g.rotate(ang);
+    const largo = 230;
     g.fillStyle = '#d9993f';
     g.beginPath();
-    redondeado(g, -14, -largo, 28, largo, 14);
+    redondeado(g, -17, -largo / 2, 34, largo, 17);
     g.fill();
     g.strokeStyle = '#a8681f';
     g.lineWidth = 3;
-    for (const dx of [-7, 0, 7]) {
+    for (const dx of [-8, 0, 8]) {
       g.beginPath();
-      g.moveTo(dx, -largo + 10);
-      g.lineTo(dx, -6);
+      g.moveTo(dx, -largo / 2 + 14);
+      g.lineTo(dx, largo / 2 - 14);
       g.stroke();
     }
     g.fillStyle = 'rgba(255,255,255,0.85)';
-    for (let i = 0; i < 9; i++) g.fillRect(-10 + ((i * 7) % 20), -largo + 14 + i * (largo / 10), 3, 3);
+    for (let i = 0; i < 7; i++) g.fillRect(-10 + ((i * 7) % 20), -largo / 2 + 20 + i * 30, 3, 3);
     g.restore();
   };
-  churro(175, 215, -0.42, 170);
-  churro(205, 210, -0.08, 185);
-  churro(240, 215, 0.3, 165);
-
-  // taza
-  g.fillStyle = '#7a3e1d';
+  g.fillStyle = '#5a2d14';
   g.beginPath();
-  g.moveTo(110, 190);
-  g.lineTo(300, 190);
-  g.lineTo(275, 320);
-  g.quadraticCurveTo(205, 345, 135, 320);
-  g.closePath();
+  g.arc(195, 200, 150, 0, Math.PI * 2);
   g.fill();
-  g.lineWidth = 16;
-  g.strokeStyle = '#7a3e1d';
-  g.beginPath();
-  g.arc(305, 245, 32, -1.2, 1.2);
-  g.stroke();
-  g.fillStyle = '#3b1d0d';
-  g.beginPath();
-  g.ellipse(205, 192, 95, 16, 0, 0, Math.PI * 2);
-  g.fill();
-  g.fillStyle = '#c0392b';
-  g.fillRect(122, 250, 166, 14);
+  churro(-0.66);
+  churro(0.66);
 
   // texto
   g.textAlign = 'left';

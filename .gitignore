@@ -2,3 +2,7 @@ node_modules
 dist
 .superpowers
 .DS_Store
+
+# skills de terceros (founder-skill, MIT) y sus resultados: no se publican
+.claude/skills/
+founder/

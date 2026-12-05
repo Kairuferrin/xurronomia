@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+  <title>Xurronomía · monograma X (concepto B)</title>
+  <defs>
+    <g id="churro">
+      <rect x="-17" y="-120" width="34" height="240" rx="17" fill="#d9993f"/>
+      <line x1="-8" y1="-104" x2="-8" y2="104" stroke="#a8681f" stroke-width="3" stroke-linecap="round"/>
+      <line x1="0" y1="-110" x2="0" y2="110" stroke="#a8681f" stroke-width="3" stroke-linecap="round"/>
+      <line x1="8" y1="-104" x2="8" y2="104" stroke="#a8681f" stroke-width="3" stroke-linecap="round"/>
+      <g fill="#fbf3e2"><circle cx="-11" cy="-80" r="2.2"/><circle cx="5" cy="-55" r="2.2"/><circle cx="-4" cy="-20" r="2.2"/><circle cx="10" cy="10" r="2.2"/><circle cx="-9" cy="40" r="2.2"/><circle cx="4" cy="75" r="2.2"/></g>
+    </g>
+  </defs>
+  <circle cx="100" cy="100" r="96" fill="#5a2d14"/>
+  <g transform="translate(100,100) scale(0.5)">
+    <use href="#churro" transform="rotate(-38)"/>
+    <use href="#churro" transform="rotate(38)"/>
+  </g>
+</svg>

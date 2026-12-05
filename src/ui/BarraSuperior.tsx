@@ -12,6 +12,7 @@ export function BarraSuperior() {
   const abrir = useXurro((s) => s.abrirSeccion);
   return (
     <header className="barra">
+      <img className="logo" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" width={26} height={26} />
       <strong className="marca">Xurronomía</strong>
       <nav className="barra-nav">
         <button type="button" className={seccion === null ? 'activo' : ''} onClick={() => abrir(null)}>Escena</button>
