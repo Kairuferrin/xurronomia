@@ -51,14 +51,29 @@ button { font: inherit; cursor: pointer; }
 .etiqueta-entrevista { background: #e6dcf5; color: #4b2d85; } .etiqueta-medido { background: #cfeef0; color: #17595e; }
 .etiqueta-observado { background: #e8e3d6; color: #5c5446; }
 
-.pestanas { display: none; }
+.pestanas, .objetos-movil { display: none; }
 @media (max-width: 767px) {
   .reloj { font-size: 12px; } .marca { display: none; }
   .lateral, .lateral.der { top: auto; left: 0; right: 0; bottom: 40px; width: auto; display: none; z-index: 15; }
   .lateral.abierto { display: block; }
   .lateral .panel { border-radius: 12px 12px 0 0; max-height: 50vh; overflow-y: auto; }
   .pestanas { display: flex; position: absolute; left: 0; right: 0; bottom: 0; height: 40px; z-index: 16; background: var(--oscuro); }
-  .pestanas button { flex: 1; background: none; border: 0; color: #ddd; } .pestanas button.activo { color: var(--marca); }
+  .pestanas { height: 48px; }
+  .lateral, .lateral.der { bottom: 48px; }
+  .pestanas button { flex: 1; background: none; border: 0; color: #ddd; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+  .pestanas button b { font-size: 13px; font-weight: 600; } .pestanas button small { font-size: 11px; color: #aaa; }
+  .pestanas button.activo, .pestanas button.activo small { color: var(--marca); }
+  .objetos-movil { display: flex; position: absolute; left: 0; right: 0; bottom: 48px; z-index: 14; gap: 6px; align-items: center;
+    padding: 8px 10px; overflow-x: auto; background: linear-gradient(to top, rgba(31, 26, 23, 0.55), rgba(31, 26, 23, 0)); scrollbar-width: none; }
+  .objetos-movil span { color: #fff; font-size: 12px; text-shadow: 0 1px 2px #000; white-space: nowrap; }
+  .objetos-movil button { flex: none; min-height: 36px; padding: 6px 12px; border-radius: 18px; border: 0; background: var(--panel); color: var(--texto);
+    font-size: 13px; white-space: nowrap; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); }
+  .objetos-movil button.activo { background: var(--azul); color: #fff; }
+  .hotspot { display: none; }
+  .barra { padding: 0 10px; gap: 8px; }
+  .barra-nav { mask-image: linear-gradient(to right, #000 85%, transparent); }
+  .barra-nav button { padding: 8px 10px; font-size: 13px; }
+  .fichas button, .destacado { padding: 7px 12px; font-size: 12px; }
   .seccion { top: var(--barra); left: 0; width: 100%; }
 }
 

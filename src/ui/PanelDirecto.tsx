@@ -26,7 +26,7 @@ export function PanelDirecto() {
         <dt>Margen acumulado</dt><dd>{fmtEur(snap.margen, 2)}</dd>
         <dt>Cola ahora</dt><dd>{fmtNum(snap.cola.length)}</dd>
         <dt>Ventas perdidas</dt><dd>{fmtNum(snap.perdidas)}</dd>
-        <dt>Capacidad por hora <Etiqueta fuente="supuesto" nota="pendiente de entrevista" /></dt><dd>{fmtNum(cap.totalHora, 1)}</dd>
+        <dt>Capacidad por hora <Etiqueta fuente="derivado" nota="cargas de 5 min y cambrera de 1 kg (entrevista); churros por ración, supuesto" /></dt><dd>{fmtNum(cap.totalHora, 1)}</dd>
         <dt>Cuello de botella</dt><dd>{cap.cuello === 'freidora' ? 'freidora' : 'atención'}</dd>
       </dl>
       <p className="barra-texto">
