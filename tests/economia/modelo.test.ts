@@ -15,31 +15,31 @@ describe('modelo económico', () => {
     expect(margenPorVenta(6.5)).toBeCloseTo(4.527, 3);
   });
   it('gastos fijos y punto de equilibrio', () => {
-    expect(gastosFijosMes()).toBeCloseTo(1647.2, 2);
-    expect(puntoEquilibrio(margenPorVenta(3.2))).toBe(39);
+    expect(gastosFijosMes()).toBeCloseTo(1700.2, 2);
+    expect(puntoEquilibrio(margenPorVenta(3.2))).toBe(40);
   });
   it('plan mensual con 150 raciones/día', () => {
     const p = planMensual(150, margenPorVenta(3.2));
-    expect(p.beneficio).toBeCloseTo(4739.3, -1);
-    expect(p.inversorMes).toBeCloseTo(947.9, -1);
-    expect(p.socioMes).toBeCloseTo(758.3, -1);
+    expect(p.beneficio).toBeCloseTo(4681.6, 0);
+    expect(p.inversorMes).toBeCloseTo(936.3, 0);
+    expect(p.socioMes).toBeCloseTo(749.1, 0);
     expect(p.mesesRecuperacionInversor!).toBeCloseTo(20.0, 0);
-    expect(p.mesesGenerarInversion!).toBeCloseTo(4.0, 1);
+    expect(p.mesesGenerarInversion!).toBeCloseTo(4.06, 1);
   });
   it('días flojos y nulos', () => {
-    expect(planMensual(30, margenPorVenta(3.2)).beneficio).toBeCloseTo(-370.5, 0);
+    expect(planMensual(30, margenPorVenta(3.2)).beneficio).toBeCloseTo(-423.8, 0);
     expect(planMensual(0, margenPorVenta(3.2)).mesesRecuperacionInversor).toBeNull();
     expect(planMensual(0, margenPorVenta(3.2)).mesesGenerarInversion).toBeNull();
   });
   it('€/hora por socio', () => {
-    expect(eurHoraSocio(758.3, 2)).toBeCloseTo(15.8, 1);
-    expect(eurHoraSocio(758.3, 3)).toBeCloseTo(10.53, 1);
+    expect(eurHoraSocio(749.1, 2)).toBeCloseTo(12.48, 1);
+    expect(eurHoraSocio(749.1, 3)).toBeCloseTo(8.32, 1);
   });
 });
 
 describe('campaña −20 %', () => {
-  it('coste mensual ≈ 204 € con 150 raciones/día', () => {
-    expect(costeDescuentoFinalMes(150)).toBeCloseTo(204, 0);
+  it('coste mensual ≈ 408 € con 150 raciones/día (12:00–12:30 cae en la oleada de las 12:00)', () => {
+    expect(costeDescuentoFinalMes(150)).toBeCloseTo(408, 0);
   });
 });
 
@@ -51,15 +51,15 @@ describe('planActual: un único cálculo del plan', () => {
     const p = planActual(base);
     expect(p.raciones).toBe(150);
     expect(p.margen).toBeCloseTo(2.127, 3);
-    expect(p.fijos).toBeCloseTo(1647.2, 2);
-    expect(p.equilibrio).toBe(39);
+    expect(p.fijos).toBeCloseTo(1700.2, 2);
+    expect(p.equilibrio).toBe(40);
     expect(p.campana).toBeNull();
   });
   it('aplica food cost, canon y butano', () => {
-    expect(planActual({ ...base, planFoodCost: 0.28 }).equilibrio).toBe(44);
-    expect(planActual({ ...base, planCanon: 0 }).fijos).toBeCloseTo(1247.2, 2);
-    expect(planActual({ ...base, planButano: 600 }).fijos).toBeCloseTo(1857.2, 2);
-    expect(gastosFijosMes({ canon: 0, butano: 0 })).toBeCloseTo(857.2, 2);
+    expect(planActual({ ...base, planFoodCost: 0.28 }).equilibrio).toBe(45);
+    expect(planActual({ ...base, planCanon: 0 }).fijos).toBeCloseTo(1300.2, 2);
+    expect(planActual({ ...base, planButano: 600 }).fijos).toBeCloseTo(1910.2, 2);
+    expect(gastosFijosMes({ canon: 0, butano: 0 })).toBeCloseTo(910.2, 2);
   });
   it('con lluvia el margen baja 0,28 € (chocolate y vaso)', () => {
     const p = planActual({ ...base, escenarioId: 'lluvia' });

@@ -72,7 +72,7 @@ La web usa rutas relativas, así que funciona en cualquier subcarpeta.
 2. **Medición propia** con cronómetro (en casa o en la churrería en hora punta).
 3. **Trabajo de campo de precios** de la competencia directa.
 4. **Confirmar en Google Maps** que no hay ninguna churrería cerca.
-5. **Horario real de cierre de la facultad** y horas de cambio de clase.
+5. **Recuento propio de gente que pasa por el remolque** por franjas: la curva horaria y el embudo de demanda son supuestos.
 
 Mientras tanto, la web usa valores marcados como `supuesto`.
 

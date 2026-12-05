@@ -37,7 +37,7 @@ describe('interfaz', () => {
     await user.click(screen.getByRole('button', { name: 'Lluvia' }));
     expect(xurro().escenarioId).toBe('lluvia');
     await user.click(screen.getByRole('button', { name: /Hora punta/ }));
-    expect(xurro().minuto).toBe(480);
+    expect(xurro().minuto).toBe(715);
     await user.click(screen.getByRole('button', { name: '16:00' }));
     expect(xurro().minuto).toBe(960);
   });

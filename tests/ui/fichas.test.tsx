@@ -23,8 +23,8 @@ describe('fichas', () => {
     expect(fichas.pizarra().filas.find((f) => f.etiqueta.startsWith('Media ración'))!.valor).toMatch('0,82 €');
   });
   it('totales de remolque y bombona', () => {
-    expect(fichas.remolque().filas.slice(-1)[0].valor).toBe('19.036 €');
-    expect(fichas.bombona().filas.slice(-1)[0].valor).toBe('1.647 €');
+    expect(fichas.remolque().filas.slice(-1)[0].valor).toBe('19.142 €');
+    expect(fichas.bombona().filas.slice(-1)[0].valor).toBe('1.700 €');
   });
   it('toldo y freidora', () => {
     expect(fichas.toldo().texto).toMatch(/chocolate gratis/);

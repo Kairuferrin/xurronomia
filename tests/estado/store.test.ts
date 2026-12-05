@@ -45,7 +45,9 @@ describe('store y reloj', () => {
   });
 
   it('estaAbierto usa intervalos semiabiertos', () => {
-    expect(estaAbierto(700)).toBe(false);
+    expect(estaAbierto(800)).toBe(false);
+    expect(estaAbierto(749)).toBe(true);
+    expect(estaAbierto(750)).toBe(false);
     expect(estaAbierto(480)).toBe(true);
     expect(estaAbierto(1140)).toBe(false);
   });

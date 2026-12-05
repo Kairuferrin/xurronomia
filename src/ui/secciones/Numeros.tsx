@@ -6,6 +6,7 @@ import { PanelQueSiPasaria } from '../PanelQueSiPasaria';
 import { usePlan } from '../usePlan';
 
 const N = DATOS.negocio;
+const RC = DATOS.gastosFijos.refCanonPct;
 
 export function Numeros() {
   const { raciones, ticket, foodCost, canon, butano, fijos, margen, equilibrio, plan, extraCosteVenta } = usePlan();
@@ -44,6 +45,11 @@ export function Numeros() {
           <tr><th>Total</th><th>{fmtEur(fijos)}</th><td><Etiqueta fuente="derivado" /></td></tr>
         </tbody>
       </table>
+      <p className="nota" data-testid="ref-canon">
+        Referencia para el canon: la UB pide a las cafeterías de sus facultades un mínimo del {fmtPct(RC.valor)} de la facturación{' '}
+        <Etiqueta fuente={RC.fuente} nota={RC.nota} />. Con {fmtNum(raciones)} raciones/día serían ≈{fmtEur(raciones * N.diasMes.valor * (ticket / (1 + N.iva.valor)) * RC.valor)}/mes
+        (sobre la facturación sin IVA) <Etiqueta fuente="derivado" />.
+      </p>
 
       <h3>Margen por venta, paso a paso</h3>
       <ol>
@@ -82,7 +88,7 @@ export function Numeros() {
       </p>
       <p>
         La facultad tiene {fmtNum(est.valor)} estudiantes <Etiqueta fuente={est.fuente} nota={est.nota} />: {fmtNum(raciones)} raciones/día son{' '}
-        <strong>{fmtPct(raciones / est.valor)}</strong> de ellos al día <Etiqueta fuente="por-verificar" />.
+        <strong>{fmtPct(raciones / est.valor)}</strong> de ellos al día <Etiqueta fuente="derivado" />.
       </p>
     </div>
   );

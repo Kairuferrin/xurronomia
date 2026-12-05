@@ -21,7 +21,7 @@ export function PanelEscenario() {
             {e.nombre}
           </button>
         ))}
-        <button type="button" className="destacado" onClick={() => s().saltarA(480)}>Hora punta</button>
+        <button type="button" className="destacado" onClick={() => s().saltarA(DATOS.oleadas.horaPunta - 5)}>Hora punta</button>
       </div>
       <h4>Velocidad del tiempo</h4>
       <div className="fichas">

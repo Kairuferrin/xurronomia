@@ -50,7 +50,7 @@ describe('secciones de lectura', () => {
     expect(container.textContent).not.toMatch(/crep/i);
     expect(container.textContent).toMatch(/Qamarero/);
     expect(container.textContent).toMatch(/Wallapop/);
-    expect(container.textContent).toMatch(/Wikipedia 2026/);
+    expect(container.textContent).toMatch(/Informe de Gestió 2023/);
     expect(container.textContent).toMatch(/pendiente de entrevista/);
   });
 
@@ -63,14 +63,14 @@ describe('secciones de lectura', () => {
 
   it('Equipo: €/h por 1 a 4 personas', () => {
     render(<Equipo />);
-    expect(screen.getByTestId('eurh-2')).toHaveTextContent('15,8');
-    expect(screen.getByTestId('eurh-3')).toHaveTextContent('10,5');
+    expect(screen.getByTestId('eurh-2')).toHaveTextContent('12,5');
+    expect(screen.getByTestId('eurh-3')).toHaveTextContent('8,3');
     expect(screen.getAllByTestId(/eurh-/)).toHaveLength(4);
   });
 
   it('Ubicación y Marketing se renderizan', () => {
     render(<><Ubicacion /><Marketing /></>);
-    expect(screen.getByText(/6\.478/)).toBeInTheDocument();
+    expect(screen.getByTestId('embudo')).toHaveTextContent(/9\.000.*6\.300.*3\.150.*158/);
     expect(screen.getByText(/Cotización del día/)).toBeInTheDocument();
   });
 });

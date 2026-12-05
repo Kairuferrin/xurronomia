@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DATOS } from '../../src/datos/datos';
 import type { EscenarioId } from '../../src/datos/tipos';
-import { curvaEscenario, generarLlegadas } from '../../src/sim/demanda';
+import { curvaEscenario, fraccionDemandaEn, generarLlegadas } from '../../src/sim/demanda';
 import { mulberry32 } from '../../src/sim/rng';
 
 const esc = (id: EscenarioId) => DATOS.escenarios.find((e) => e.id === id)!;
@@ -22,7 +22,7 @@ describe('mulberry32', () => {
 
 describe('curvaEscenario', () => {
   it('normal conserva la curva base', () => {
-    expect(curvaEscenario(esc('normal'))).toEqual([35, 25, 15, 30, 25, 20]);
+    expect(curvaEscenario(esc('normal'))).toEqual([30, 10, 20, 30, 30, 10, 20]);
   });
   it('reparte proporcionalmente con mayor resto', () => {
     expect(curvaEscenario(esc('mucha-afluencia')).reduce(sum)).toBe(220);
@@ -37,10 +37,18 @@ describe('generarLlegadas', () => {
     expect(ll.every((l) => abierto(l.minuto))).toBe(true);
     expect(ll.every((l, i) => l.id === i && (i === 0 || ll[i - 1].minuto <= l.minuto))).toBe(true);
   });
-  it('oleada del 60 % en los primeros 15 min', () => {
-    const h8 = ll.filter((l) => l.minuto >= 480 && l.minuto < 540);
-    expect(h8).toHaveLength(35);
-    expect(h8.filter((l) => l.minuto < 495).length).toBe(21);
+  it('oleada del 60 % en los 15 min tras el cambio de clase de las 12:00', () => {
+    const f = ll.filter((l) => l.minuto >= 660 && l.minuto < 750);
+    expect(f).toHaveLength(30);
+    expect(f.filter((l) => l.minuto >= 720 && l.minuto < 735).length).toBe(18);
+  });
+  it('sin cambio de clase, la franja no tiene oleada', () => {
+    const f = ll.filter((l) => l.minuto >= 540 && l.minuto < 600);
+    expect(f).toHaveLength(10);
+  });
+  it('fraccionDemandaEn suma 1 en el día y da el peso de las 12:00–12:30', () => {
+    expect(fraccionDemandaEn(0, 1440)).toBeCloseTo(1, 9);
+    expect(fraccionDemandaEn(720, 750)).toBeCloseTo(0.136, 9);
   });
   it('determinista', () => {
     expect(generarLlegadas(esc('normal'))).toEqual(ll);
@@ -49,8 +57,8 @@ describe('generarLlegadas', () => {
     const lz = generarLlegadas(esc('lanzamiento'));
     const rg = lz.filter((l) => l.tipo === 'regalo');
     expect(rg).toHaveLength(150);
-    expect(rg.every((l) => (l.minuto >= 600 && l.minuto < 660) || (l.minuto >= 1080 && l.minuto < 1140))).toBe(true);
-    expect(rg.filter((l) => l.minuto < 660)).toHaveLength(75);
+    expect(rg.every((l) => (l.minuto >= 540 && l.minuto < 600) || (l.minuto >= 1020 && l.minuto < 1080))).toBe(true);
+    expect(rg.filter((l) => l.minuto < 600)).toHaveLength(75);
     expect(lz.filter((l) => l.tipo === 'cliente')).toHaveLength(200);
   });
 });

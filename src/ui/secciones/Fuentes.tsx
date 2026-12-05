@@ -1,6 +1,6 @@
 import { DATOS } from '../../datos/datos';
 import type { Fuente } from '../../datos/tipos';
-import { fmtEur, fmtNum, fmtPct } from '../../formato';
+import { fmtEur, fmtHora, fmtNum, fmtPct } from '../../formato';
 import { Etiqueta } from '../Etiqueta';
 
 const LEYENDA: [Fuente, string][] = [
@@ -18,7 +18,7 @@ const PENDIENTES = [
   'Medición propia con cronómetro (en casa o en la churrería en hora punta).',
   'Trabajo de campo de precios de la competencia directa.',
   'Confirmar en Google Maps que no hay ninguna churrería cerca.',
-  'Horario real de cierre de la facultad y horas de cambio de clase.',
+  'Recuento propio de gente que pasa por el remolque por franjas (la curva horaria y el embudo de demanda son supuestos; Google Maps no da horas punta de la facultad).',
 ];
 
 const OCULTOS = ['dato', 'valor', 'partidas', 'productos', 'competidores'];
@@ -34,7 +34,8 @@ const ETIQUETAS: Record<string, string> = {
   umbralAbandono: 'cola a partir de la cual la gente se va', factorAprendizaje: 'tiempos las primeras semanas',
   pctSinGluten: 'pedidos sin gluten', factorServicioRegalo: 'tiempo de atención de un regalo',
   factorFreirMultitarea: 'tiempo en la freidora si también cobra o emplata', xrn: 'Cotización XRN',
-  dip: 'descuento del dip',
+  dip: 'descuento del dip', embudo: 'Embudo de demanda', presentes: 'presentes un día lectivo',
+  pasan: 'pasan por el remolque', compran: 'compran',
 };
 
 type Formato = (v: number) => string;
@@ -48,6 +49,7 @@ const FORMATOS: Record<string, Formato> = {
   segCobrar: (v) => `${fmtNum(v)} s`, segEmplatar: (v) => `${fmtNum(v)} s`, factorApoyo: veces, maxDentro: num,
   umbralAbandono: (v) => `${fmtNum(v)} personas`, factorAprendizaje: veces, pctSinGluten: fmtPct,
   factorServicioRegalo: (v) => `${fmtPct(v)} del de una venta`, factorFreirMultitarea: fmtPct, estudiantes: num,
+  presentes: fmtPct, pasan: fmtPct, compran: fmtPct,
   dip: fmtPct, precio: eur2,
 };
 
@@ -56,12 +58,12 @@ function valorLegible(claves: string[], o: Record<string, unknown>): string {
   const v = o.valor;
   const hoja = claves.filter((c) => !OCULTOS.includes(c)).pop() ?? '';
   if (claves[0] === 'curvaHoraria') {
-    const c = o as unknown as { horas: number[]; valores: number[] };
-    return c.horas.map((h, i) => `${fmtNum(h)}–${fmtNum(h + 1)}: ${fmtNum(c.valores[i])}`).join(' · ');
+    const c = o as unknown as { franjas: [number, number][]; valores: number[] };
+    return c.franjas.map(([a, b], i) => `${fmtHora(a)}–${fmtHora(b)}: ${fmtNum(c.valores[i])}`).join(' · ');
   }
   if (claves[0] === 'oleadas') {
-    const ol = o as unknown as { duracionMin: number; fraccion: number };
-    return `picos de ${fmtNum(ol.duracionMin)} min con el ${fmtPct(ol.fraccion)} de la demanda de cada hora`;
+    const ol = o as unknown as { minutos: number[]; duracionMin: number; fraccion: number };
+    return `picos de ${fmtNum(ol.duracionMin)} min a las ${ol.minutos.map(fmtHora).join(', ')} con el ${fmtPct(ol.fraccion)} de la demanda de su franja`;
   }
   if (claves[0] === 'riesgos') return String(o.respuesta ?? '');
   if (typeof v !== 'number') return v === undefined ? '' : String(v);
@@ -128,7 +130,7 @@ export function Fuentes() {
         </tbody>
       </table></div>
       <h3>Fuentes citadas</h3>
-      <p>El Español, Qamarero, Demócrata, Wikipedia, TFG de la Universidad de Zaragoza (2017) y anuncio de Wallapop, citados en las notas de cada dato.</p>
+      <p>El Español, Qamarero, Demócrata, Informe de Gestió 2023 de la facultad, web de la UB (franjas de clase), Google Maps (horario del edificio), TFG de la Universidad de Zaragoza (2017) y anuncio de Wallapop, citados en las notas de cada dato.</p>
       <h3>Créditos</h3>
       <p>Mapa y competencia: © OpenStreetMap contributors (licencia ODbL), consultado el 4/12/2026.</p>
       <p>Personas y escena modeladas en código.</p>

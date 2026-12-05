@@ -15,15 +15,15 @@ afterEach(cleanup);
 describe('PanelQueSiPasaria', () => {
   it('recalcula con los sliders', () => {
     render(<PanelQueSiPasaria />);
-    expect(screen.getByTestId('equilibrio')).toHaveTextContent('39');
-    expect(screen.getByTestId('beneficio')).toHaveTextContent('4.735 €');
+    expect(screen.getByTestId('equilibrio')).toHaveTextContent('40');
+    expect(screen.getByTestId('beneficio')).toHaveTextContent('4.682 €');
     const rac = screen.getByLabelText('Raciones al día');
     fireEvent.change(rac, { target: { value: '30' } });
-    expect(screen.getByTestId('beneficio')).toHaveTextContent('−371 €');
+    expect(screen.getByTestId('beneficio')).toHaveTextContent('−424 €');
     fireEvent.change(rac, { target: { value: '0' } });
     expect(screen.getByTestId('recuperacion')).toHaveTextContent('No recupera la inversión');
-    fireEvent.change(rac, { target: { value: '450' } });
-    expect(screen.getByText(/con este equipo, el máximo es 432/i)).toBeInTheDocument();
+    fireEvent.change(rac, { target: { value: '600' } });
+    expect(screen.getByText(/con este equipo, el máximo es 540/i)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Ticket medio'), { target: { value: '3' } });
     expect(screen.getByTestId('margen')).toHaveTextContent('1,98 €');
   });
@@ -33,7 +33,7 @@ describe('PanelQueSiPasaria', () => {
     expect(screen.getByTestId('recuperacion')).toHaveTextContent('≈ 20 meses lectivos (≈ 2,0 cursos)');
     expect(screen.getByText(/El −20 % de la última media hora no está incluido/)).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Canon UB'), { target: { value: '0' } });
-    expect(screen.getByTestId('beneficio')).toHaveTextContent('5.135 €');
+    expect(screen.getByTestId('beneficio')).toHaveTextContent('5.082 €');
     fireEvent.change(screen.getByLabelText('Food cost'), { target: { value: '30' } });
     expect(screen.getByTestId('margen')).toHaveTextContent('1,84 €');
   });
@@ -48,15 +48,15 @@ describe('PanelQueSiPasaria', () => {
 describe('Numeros', () => {
   it('refleja los overrides del panel', () => {
     render(<Numeros />);
-    expect(screen.getByText('1.647 €')).toBeInTheDocument();
+    expect(screen.getByText('1.700 €')).toBeInTheDocument();
     fireEvent.change(screen.getByLabelText('Canon UB'), { target: { value: '0' } });
-    expect(screen.getByText('1.247 €')).toBeInTheDocument();
-    expect(screen.getByText(/1\.247 € ÷ \(20 días × 2,13 €\) = 30 raciones/)).toBeInTheDocument();
+    expect(screen.getByText('1.300 €')).toBeInTheDocument();
+    expect(screen.getByText(/1\.300 € ÷ \(20 días × 2,13 €\) = 31 raciones/)).toBeInTheDocument();
   });
 
   it('muestra inversión, aviso y penetración', () => {
     render(<Numeros />);
-    expect(screen.getByText(/19\.036 €/)).toBeInTheDocument();
+    expect(screen.getByText(/19\.142 €/)).toBeInTheDocument();
     expect(screen.getByText(/no es lo que tarda el inversor/i)).toBeInTheDocument();
     expect(screen.getByText(/2,3 %/)).toBeInTheDocument();
   });

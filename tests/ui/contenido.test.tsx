@@ -26,7 +26,7 @@ describe('Fuentes y supuestos: etiquetas en español y valores formateados', () 
     expect(v(/pedidos sin gluten/)).toBe('5 %');
     expect(v(/vaso/i)).toBe('0,10 €');
     expect(v(/Freidora sin gluten/)).toBe('640 €');
-    expect(v(/Curva horaria/)).toMatch(/8–9: 35/);
+    expect(v(/Curva horaria/)).toMatch(/08:00–09:00: 30 · 09:00–10:00: 10/);
     expect(v(/Canon UB/)).toBe('400 €/mes');
     expect(v(/dip/i)).toBe('10 %');
   });

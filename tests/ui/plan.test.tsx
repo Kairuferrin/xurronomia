@@ -21,14 +21,14 @@ describe('el plan es el mismo en todos los paneles', () => {
   it('"Hoy, en directo" usa el food cost del panel', () => {
     xurro().setPlan({ foodCost: 0.28 });
     render(<PanelDirecto />);
-    expect(screen.getByText(/Punto de equilibrio: 44/)).toBeInTheDocument();
+    expect(screen.getByText(/Punto de equilibrio: 45/)).toBeInTheDocument();
   });
 
   it('el resumen del día usa el canon del panel', () => {
     xurro().setPlan({ canon: 0 });
     xurro().saltarA(1170);
     render(<ResumenDia />);
-    expect(screen.getByText(/las 30 raciones del equilibrio/)).toBeInTheDocument();
+    expect(screen.getByText(/las 31 raciones del equilibrio/)).toBeInTheDocument();
   });
 
   it('con lluvia el margen baja 0,28 € en el panel y en Números, con nota', () => {
@@ -47,10 +47,10 @@ describe('el plan es el mismo en todos los paneles', () => {
 
   it('slider de butano: cambia los gastos fijos y se reinicia con el escenario', () => {
     render(<PanelQueSiPasaria />);
-    expect(screen.getByTestId('equilibrio')).toHaveTextContent('39');
+    expect(screen.getByTestId('equilibrio')).toHaveTextContent('40');
     fireEvent.change(screen.getByLabelText('Butano'), { target: { value: '800' } });
     expect(xurro().planButano).toBe(800);
-    expect(screen.getByTestId('equilibrio')).toHaveTextContent('49');
+    expect(screen.getByTestId('equilibrio')).toHaveTextContent('50');
     xurro().setEscenario('normal');
     expect(xurro().planButano).toBeNull();
   });

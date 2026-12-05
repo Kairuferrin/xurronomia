@@ -1,5 +1,6 @@
 import { DATOS } from '../datos/datos';
 import type { EscenarioDef, EscenarioId } from '../datos/tipos';
+import { fraccionDemandaEn } from '../sim/demanda';
 
 const N = DATOS.negocio;
 
@@ -69,15 +70,7 @@ export function eurHoraSocio(socioMes: number, personasPorTurno: number): number
 
 /** Coste mensual de la campaña −20 % de la última media hora (margen perdido en esas ventas). */
 export function costeDescuentoFinalMes(racionesDia: number = DATOS.escenarios[0].racionesDia.valor, ticket: number = N.ticketMedio.valor): number {
-  const { horas, valores } = DATOS.curvaHoraria;
-  const total = valores.reduce((a, v) => a + v, 0);
-  let enVentanas = 0;
-  for (const [ini, fin] of DATOS.descuentoFinal.ventanas) {
-    const h = Math.floor(ini / 60);
-    const i = horas.indexOf(h);
-    if (i < 0) continue;
-    enVentanas += (valores[i] / total) * racionesDia * ((fin - ini) / 60);
-  }
+  const enVentanas = DATOS.descuentoFinal.ventanas.reduce((acc, [ini, fin]) => acc + fraccionDemandaEn(ini, fin) * racionesDia, 0);
   const perdida = margenPorVenta(ticket) - margenPorVenta(ticket * (1 - DATOS.descuentoFinal.pct), ticket);
   return enVentanas * N.diasMes.valor * perdida;
 }

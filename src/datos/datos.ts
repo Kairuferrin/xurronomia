@@ -21,7 +21,7 @@ const escenarios: EscenarioDef[] = [
   },
   {
     id: 'muy-flojo', nombre: 'Día muy flojo', racionesDia: d(30, 'supuesto'),
-    razon: 'Por debajo del equilibrio (39): el negocio pierde ≈370 €/mes si todo el mes fuera así. Un inversor necesita ver también el escenario malo.',
+    razon: 'Por debajo del equilibrio (40): el negocio pierde ≈420 €/mes si todo el mes fuera así. Un inversor necesita ver también el escenario malo.',
     clima: 'sol', transeuntesHora: 50, regalos: 0, extraCosteVenta: 0, semilla: 2,
   },
   {
@@ -71,7 +71,7 @@ export const DATOS = {
     sellosDividendo: d(10, 'proyecto'),
     partInversor: d(0.2, 'proyecto'),
     socios: d(5, 'proyecto'),
-    horasAperturaDia: d(6, 'proyecto'),
+    horasAperturaDia: d(7.5, 'proyecto', '8:00–12:30 y 16:00–19:00'),
     refMercadoRacionesDia: { valor: '200–400', fuente: 'proyecto', nota: 'El Español; informe §8' } as Dato<string>,
   },
   inversion: {
@@ -81,19 +81,20 @@ export const DATOS = {
       { nombre: 'Stock inicial', dato: d(400, 'proyecto') },
       { nombre: 'Marca', dato: d(500, 'proyecto') },
       { nombre: 'Trámites', dato: d(200, 'proyecto') },
-      { nombre: 'Colchón 2 meses', dato: d(3295, 'proyecto') },
+      { nombre: 'Colchón 2 meses', dato: d(3401, 'proyecto', '2 meses de gastos fijos; informe §7') },
     ],
   },
   gastosFijos: {
     partidas: [
-      { nombre: 'Canon UB', dato: d(400, 'supuesto', 'referencia: licencia de vía pública de un churrero, El Español') },
+      { nombre: 'Canon UB', dato: d(400, 'supuesto', 'referencias: licencia de vía pública de un churrero (El Español) y canon mínimo del 5 % de la facturación que la UB pide a las cafeterías de sus facultades (licitación 2023/83, sin comprobar aquí); no es una tarifa para el remolque') },
       { nombre: 'Autónomos', dato: d(443.2, 'proyecto', '5 × 88,64') },
       { nombre: 'Seguros', dato: d(83, 'proyecto') },
       { nombre: 'Butano', dato: d(390, 'supuesto', '1 bombona/día; precio de la bombona 19,50 € (fuente Demócrata)') },
-      { nombre: 'Gasolina del generador', dato: d(211, 'proyecto') },
+      { nombre: 'Gasolina del generador', dato: d(264, 'proyecto', '1,1 L/h × 7,5 h × 20 días × 1,60 €/L') },
       { nombre: 'Gestoría', dato: d(60, 'proyecto') },
       { nombre: 'Limpieza', dato: d(60, 'proyecto') },
     ],
+    refCanonPct: d(0.05, 'proyecto', 'canon mínimo sobre la facturación que la UB pide a las cafeterías de sus facultades (licitación 2023/83); referencia, no tarifa del remolque'),
   },
   carta: {
     productos: [
@@ -114,27 +115,29 @@ export const DATOS = {
   },
   escenarios,
   curvaHoraria: {
-    horas: [8, 9, 10, 16, 17, 18],
-    valores: [35, 25, 15, 30, 25, 20],
+    franjas: [[480, 540], [540, 600], [600, 660], [660, 750], [960, 1020], [1020, 1080], [1080, 1140]] as [number, number][],
+    valores: [30, 10, 20, 30, 30, 10, 20],
     fuente: 'supuesto' as Fuente,
-    nota: 'ideal: ajustar a los cambios de clase reales',
+    nota: 'basada en los cambios de clase; sin recuento propio ni horas punta en Google Maps',
   },
   oleadas: {
-    minutoInicio: 0,
+    minutos: [600, 720, 990, 1110],
+    horaPunta: 720,
     duracionMin: 15,
     fraccion: 0.6,
     fuente: 'supuesto' as Fuente,
-    nota: 'cambios de clase; horario real pendiente',
+    nota: 'cambios de clase hacia las 10:00, 12:00, 16:30 y 18:30 (franjas de grado de la web de la UB); el mayor cruce es a las 12:00',
   },
   horario: {
-    abre: [[480, 660], [960, 1140]] as [number, number][],
+    abre: [[480, 750], [960, 1140]] as [number, number][],
     diaInicio: 450,
     diaFin: 1170,
     fuente: 'proyecto' as Fuente,
+    nota: 'el edificio abre de 7:45 a 22:00 de lunes a viernes (Google Maps)',
   },
   descuentoFinal: {
     pct: 0.2,
-    ventanas: [[630, 660], [1110, 1140]] as [number, number][],
+    ventanas: [[720, 750], [1110, 1140]] as [number, number][],
     fuente: 'proyecto' as Fuente,
     nota: 'campaña; solo se aplica en la simulación',
   },
@@ -145,7 +148,8 @@ export const DATOS = {
   lanzamiento: {
     regalos: d(150, 'supuesto', '1 por seguidor nuevo'),
     costeRegalo: d(0.1, 'supuesto', '0,08 derivado (food cost) + 0,02 supuesto (servilleta)'),
-    ventanas: [[600, 660], [1080, 1140]] as [number, number][],
+    ventanas: [[540, 600], [1020, 1080]] as [number, number][],
+    notaVentanas: 'en las horas más flojas de la curva (9:00–10:00 y 17:00–18:00)',
   },
   capacidad: {
     churrosPorCarga: d(24, 'supuesto', 'pendiente de entrevista'),
@@ -162,8 +166,17 @@ export const DATOS = {
     factorFreirMultitarea: d(0.5, 'supuesto', 'quien fríe y además cobra o emplata solo atiende la freidora la mitad del tiempo'),
   },
   facultad: {
-    estudiantes: d(6478, 'por-verificar', 'Wikipedia 2026'),
+    comunidad: d(9000, 'proyecto', 'Informe de Gestió 2023 de la facultad: "més de 9.000 membres" (estudiantes, profesorado y PAS)'),
+    estudiantes: d(6500, 'proyecto', 'grado, aprox.; Informe de Gestió 2023'),
+    postgrado: d(1577, 'proyecto', 'Informe de Gestió 2023'),
+    profesores: d(621, 'proyecto', 'Informe de Gestió 2023'),
+    gruposAde1: { valor: 'mañana 6 · mediodía 7 · tarde 3', fuente: 'proyecto', nota: '1º de ADE, primer semestre; contados a ojo en el PDF de horarios' } as Dato<string>,
     ubicacion: { lat: 41.3855, lon: 2.1138 },
+  },
+  embudo: {
+    presentes: d(0.7, 'supuesto', 'parte de la comunidad que está en la facultad un día lectivo'),
+    pasan: d(0.5, 'supuesto', 'de los presentes, los que pasan por delante del remolque'),
+    compran: d(0.05, 'supuesto', '1 de cada 20 que pasan'),
   },
   competidores: [
     directa("Cafetería Facultat d'Economia 690", 41.38549, 2.11382),
@@ -229,7 +242,7 @@ export const DATOS = {
     socios: 5,
     personasPorTurno: 2,
     texto: '5 socios, todos con certificado de manipulador. 2 personas por turno según el horario de clases; en exámenes cubre quien no tenga examen. Los socios no tienen sueldo fijo y se reparten el beneficio.',
-    calendario: 'Todo el curso, de septiembre a junio (unos 20 días al mes); en verano, ferias y fiestas mayores. Abierto de 8:00 a 11:00 (desayuno) y de 16:00 a 19:00 (merienda); cerrado a mediodía.',
+    calendario: 'Todo el curso, de septiembre a junio (unos 20 días al mes); en verano, ferias y fiestas mayores. Abierto de lunes a viernes de 8:00 a 12:30 (desayuno y cambio de clase de mediodía) y de 16:00 a 19:00 (merienda): 7,5 horas al día.',
     fuente: 'proyecto' as Fuente,
   },
 };

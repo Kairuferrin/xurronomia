@@ -56,11 +56,11 @@ describe('simularDia', () => {
     const antes = umbral.valor;
     umbral.valor = 1000;
     try {
-      const s = crearSimulacion(esc('mucha-afluencia'), equipoPorDefecto(1), { aprendizaje: true });
+      const s = crearSimulacion(esc('lanzamiento'), equipoPorDefecto(1), { aprendizaje: true });
       const ev = s.avanzar(2000);
       const r = s.estado();
       expect(ev.some((e) => e.tipo === 'atendido' && e.minuto > DATOS.horario.diaFin)).toBe(true);
-      expect(r.vendidas + r.perdidas).toBe(220);
+      expect(r.vendidas + r.perdidas).toBe(200);
       expect(r.cola).toEqual([]);
       expect(r.atendiendo).toBeNull();
       expect(r.minuto).toBe(DATOS.horario.diaFin);

@@ -65,7 +65,7 @@ export function PanelQueSiPasaria() {
     <div className="panel panel-que-si">
       <h3>Qué pasaría si…</h3>
       <Deslizador
-        id="qs-raciones" etiqueta="Raciones al día" valor={raciones} min={0} max={450} paso={1}
+        id="qs-raciones" etiqueta="Raciones al día" valor={raciones} min={0} max={600} paso={1}
         texto={fmtNum(raciones)} fuente={planRaciones === null ? esc.racionesDia.fuente : 'supuesto'}
         onChange={(v) => xurro().setPlan({ raciones: v })}
       />

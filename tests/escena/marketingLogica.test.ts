@@ -8,15 +8,15 @@ const IDS = DATOS.escenarios.map((e) => e.id as EscenarioId);
 describe('enVentana', () => {
   it('detecta las ventanas del −20 % (inicio incluido, fin excluido)', () => {
     const v = DATOS.descuentoFinal.ventanas;
-    expect(enVentana(629, v)).toBe(false);
-    expect(enVentana(630, v)).toBe(true);
-    expect(enVentana(659.9, v)).toBe(true);
-    expect(enVentana(660, v)).toBe(false);
+    expect(enVentana(719, v)).toBe(false);
+    expect(enVentana(720, v)).toBe(true);
+    expect(enVentana(749.9, v)).toBe(true);
+    expect(enVentana(750, v)).toBe(false);
     expect(enVentana(1120, v)).toBe(true);
   });
   it('ventanas de regalo del lanzamiento', () => {
-    expect(enVentana(615, DATOS.lanzamiento.ventanas)).toBe(true);
-    expect(enVentana(570, DATOS.lanzamiento.ventanas)).toBe(false);
+    expect(enVentana(555, DATOS.lanzamiento.ventanas)).toBe(true);
+    expect(enVentana(615, DATOS.lanzamiento.ventanas)).toBe(false);
   });
 });
 

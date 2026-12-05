@@ -18,9 +18,9 @@ describe('DATOS', () => {
     recorre(DATOS, 'DATOS', fallos);
     expect(fallos).toEqual([]);
   });
-  it('la inversión suma 19036 con fuente proyecto', () => {
+  it('la inversión suma 19142 con fuente proyecto', () => {
     const s = DATOS.inversion.partidas.reduce((a, p) => a + p.dato.valor, 0);
-    expect(s).toBe(19036);
+    expect(s).toBe(19142);
     DATOS.inversion.partidas.forEach((p) => expect(p.dato.fuente).toBe('proyecto'));
   });
   it('8 escenarios con nombres y semillas únicas', () => {
@@ -32,7 +32,7 @@ describe('DATOS', () => {
   });
   it('la curva horaria suma 150', () => {
     expect(DATOS.curvaHoraria.valores.reduce((a, b) => a + b, 0)).toBe(150);
-    expect(DATOS.curvaHoraria.horas).toHaveLength(DATOS.curvaHoraria.valores.length);
+    expect(DATOS.curvaHoraria.franjas).toHaveLength(DATOS.curvaHoraria.valores.length);
   });
   it('competidores: 9 directos y 9 indirectos; 7 riesgos; sin crepes', () => {
     expect(DATOS.competidores.filter((c) => c.tipo === 'directa')).toHaveLength(9);
@@ -40,8 +40,13 @@ describe('DATOS', () => {
     expect(DATOS.riesgos).toHaveLength(7);
     expect(JSON.stringify(DATOS).toLowerCase()).not.toContain('crep');
   });
-  it('gastos fijos suman 1647,2', () => {
+  it('gastos fijos suman 1700,2', () => {
     const s = DATOS.gastosFijos.partidas.reduce((a, p) => a + p.dato.valor, 0);
-    expect(s).toBeCloseTo(1647.2, 2);
+    expect(s).toBeCloseTo(1700.2, 2);
+  });
+  it('las franjas de la curva caen dentro del horario y suman 7,5 h', () => {
+    const dentro = ([a, b]: [number, number]) => DATOS.horario.abre.some(([x, y]) => a >= x && b <= y);
+    expect(DATOS.curvaHoraria.franjas.every(dentro)).toBe(true);
+    expect(DATOS.horario.abre.reduce((s, [a, b]) => s + b - a, 0) / 60).toBe(DATOS.negocio.horasAperturaDia.valor);
   });
 });

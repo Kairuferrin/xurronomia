@@ -73,7 +73,7 @@ describe('Multitud', () => {
     const m = new Multitud();
     st().setEscenario('mucha-afluencia');
     st().setVelocidad(1);
-    st().saltarA(8 * 60);
+    st().saltarA(16 * 60 + 40);
     let humo = false;
     for (let i = 0; i < 40 && !humo; i++) {
       correr(m, 0.5);
